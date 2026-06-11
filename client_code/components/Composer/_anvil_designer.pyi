@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from anvil import FlowPanel
+from anvil import HtmlTemplate
 
-class ComposerTemplate(FlowPanel):
+class ComposerTemplate(HtmlTemplate):
     def init_components(self, **properties: Any) -> None: ...
