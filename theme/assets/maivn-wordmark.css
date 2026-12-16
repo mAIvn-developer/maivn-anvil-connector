@@ -1,0 +1,62 @@
+/* Wordmark styles, split out of components.css so an app can adopt the shared
+   Wordmark component WITHOUT taking the rest.
+
+   Why the split exists: components.css also defines `.empty-state`,
+   `.status-badge` and the `.sb-*` family. Studio declares its own classes by
+   those names, so importing the whole sheet there would collide. Portal hit
+   the mirror-image problem — it imported only the token sheets, so it could
+   not use the shared Wordmark at all and kept a local copy that never
+   received the trademark mark.
+
+   These rules are duplicated verbatim inside components.css so existing
+   consumers are unaffected; importing BOTH is harmless (identical
+   declarations). Keep the two copies in step, or delete the block in
+   components.css once every consumer imports this file. */
+
+.maivn-wordmark {
+  position: relative;
+  display: inline-flex;
+  inline-size: max-content;
+  align-items: flex-start;
+  /* The wordmark's aspect ratio is 684:198, so its rendered width is ~3.4545x
+     its height. Nothing here depends on that ratio — the SVG sizes itself
+     from the height below and the gutter is reserved separately. */
+  line-height: 0;
+}
+
+.maivn-wordmark > svg {
+  display: block;
+  height: var(--wordmark-height, 1.5rem);
+  width: auto;
+}
+
+/* Only reserve the gutter when the mark actually renders, so a
+   `trademark={false}` lockup is not left with dead space on its right. */
+.maivn-wordmark--tm {
+  padding-right: calc(var(--wordmark-height, 1.5rem) * 0.36);
+}
+
+.maivn-wordmark-tm {
+  position: absolute;
+  top: 0;
+  right: 0;
+  /* --logo-letters, not --starlight: the mark is part of the lockup, so it
+     follows the logo-reserved tint like the letterforms it sits beside, and
+     stays correct on both themes. */
+  color: var(--logo-letters);
+  font-size: calc(var(--wordmark-height, 1.5rem) * 0.4);
+  font-weight: 600;
+  line-height: 1;
+  /* Already reads as secondary at this size; a further opacity drop (v1 used
+     0.7) pushes it under 3:1 against --console in the light theme. */
+  opacity: 1;
+}
+
+.maivn-brand-mark {
+  display: block;
+  inline-size: var(--brand-mark-size, 1.5rem);
+  block-size: var(--brand-mark-size, 1.5rem);
+  max-inline-size: 100%;
+  object-fit: contain;
+  flex: 0 0 auto;
+}

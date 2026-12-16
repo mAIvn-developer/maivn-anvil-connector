@@ -27,3 +27,8 @@ def test_register_duplicate_replaces() -> None:
     second = _FakeAgent()
     registry.register_agent("demo", second)
     assert registry.resolve_agent("demo") is second
+
+
+def test_custom_cancel_can_report_an_unconfirmed_stop():
+    registry.register_agent("declined", _FakeAgent(), cancel=lambda session_id: False)
+    assert registry.cancel_agent("declined", "sdk-id") is False

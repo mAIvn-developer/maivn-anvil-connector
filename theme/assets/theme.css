@@ -1,1085 +1,425 @@
-/*
- * mAIvn Anvil Connector theme.
- *
- * Three layers:
- *  1. Brand tokens (Material Design 3) ported verbatim from maivn-website
- *     (apps/maivn-website/src/app/globals.css). These brand THIS app's hosted
- *     showcase + docs. Do not hand-tune the hex values; re-port from the
- *     website if the brand seeds change.
- *  2. Page shell + showcase styling (header, hero, cards, docs typography)
- *     used by standard-page.html and the showcase forms.
- *  3. A `.maivn-*` component layer for the reusable chat components. It reads
- *     the tokens via var() WITH fallbacks, so the components stay
- *     theme-agnostic and render acceptably inside a consumer app that does not
- *     define the mAIvn tokens.
- *
- * Anvil note: roles set from Python/YAML render as `anvil-role-<name>`
- * classes, so role-driven rules target `.anvil-role-*`. Bare `.maivn-*`
- * classes are used by hand-written HTML blocks.
- *
- * Seed colors (from the wordmark):
- *   light  P #1A3554 / S #1F8DA8 / T #7A5AA3
- *   dark   P #C2C3DE / S #75C8DA / T #D2BADA
- */
-
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Bricolage+Grotesque:wght@600;700&display=swap");
-
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('_/theme/inter-latin.woff2') format('woff2');
+}
 :root {
-  --color-bg: #fdfcff;
-  --color-bg-secondary: #f4f3f7;
-  --color-bg-tertiary: #e8e8eb;
-  --color-bg-elevated: #ffffff;
-  --color-bg-dim: #dad9dd;
-  --color-bg-bright: #ffffff;
-
-  --color-text: #1a1c1e;
-  --color-text-secondary: #46474a;
-  --color-text-tertiary: #5a5e66;
-
-  --color-primary: #476081;
-  --color-primary-container: #d3e4ff;
-  --color-on-primary: #ffffff;
-  --color-on-primary-container: #001c38;
-
-  --color-secondary: #00677d;
-  --color-secondary-container: #b3ebff;
-  --color-on-secondary: #ffffff;
-  --color-on-secondary-container: #001f27;
-
-  --color-tertiary: #6a5583;
-  --color-tertiary-container: #eedcff;
-  --color-on-tertiary: #ffffff;
-  --color-on-tertiary-container: #24123c;
-
-  --color-error: #ba1a1a;
-  --color-error-container: #ffdad6;
-  --color-on-error: #ffffff;
-  --color-on-error-container: #410002;
-  --color-success: #00677d;
-  --color-warning: #b35900;
-
-  --color-surface-variant: #dfe2eb;
-  --color-outline: #73777f;
-  --color-outline-variant: #c3c6cf;
-
-  --color-accent: var(--color-tertiary);
-  --color-accent-hover: #574469;
-
-  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 24px 50px rgba(15, 23, 42, 0.12);
-  --shadow-glow-primary: 0 14px 30px rgba(71, 96, 129, 0.22);
-  --shadow-glow-tertiary: 0 12px 28px rgba(106, 85, 131, 0.2);
-
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
-  --radius-full: 9999px;
-
-  --transition-fast: 150ms cubic-bezier(0.2, 0.7, 0.1, 1);
-  --transition-normal: 220ms cubic-bezier(0.2, 0.7, 0.1, 1);
-  --transition-slow: 320ms cubic-bezier(0.2, 0.7, 0.1, 1);
-
-  --code-bg: #f1f5f9;
-  --code-decorator: #9333ea;
-  --code-keyword: #1d4ed8;
-  --code-builtin: #0284c7;
-  --code-string: #16a34a;
-  --code-comment: #94a3b8;
-  --code-number: #ea580c;
-  --code-function: #7c3aed;
-  --code-type: #0891b2;
-  --code-operator: #dc2626;
-  --code-punctuation: #64748b;
-  --code-plain: #1e293b;
-
-  --font-body: "Manrope", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --font-display: "Bricolage Grotesque", var(--font-body);
-
-  /* Shell-only derived tints (not brand tokens). */
-  --maivn-header-bg: rgba(253, 252, 255, 0.85);
-  --maivn-glass-border: rgba(155, 173, 197, 0.48);
-  --maivn-glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(243, 248, 255, 0.8) 100%);
-  --maivn-glass-highlight: rgba(255, 255, 255, 0.7);
-  --maivn-grid-line: rgba(148, 163, 184, 0.12);
-  --maivn-focus-ring: rgba(71, 96, 129, 0.3);
+  --ink: var(--starlight, #17202e);
+  --muted: var(--dim, #57647c);
+  --line: var(--hairline, #d7dfea);
+  --paper: var(--void, #eef2f7);
+  --cyan: var(--signal, #0e8dbc);
+  --sheet-surface: var(--console-2, #f7fafd);
+  --sheet-raised: var(--console, #fff);
+  --sheet-sunk: color-mix(in srgb, var(--ink) 7%, var(--sheet-raised));
+  --signal-text: #76d5f1;
+  --ignition-text: #ffc67d;
+  --caution-text: #ebd155;
+  --nominal-text: #7bd8a0;
+  --alert-text: #ff9b9b;
+  --amber: var(--ignition, #d97e06);
+  --font-body: Inter, system-ui, sans-serif;
+  --color-secondary: var(--signal-text);
+  --color-text: var(--ink);
 }
-
-html[data-theme="light"] {
-  color-scheme: light;
+:root[data-theme="light"] {
+  --signal-text: #0b6f95;
+  --ignition-text: #8e4500;
+  --caution-text: #7a5200;
+  --nominal-text: #157640;
+  --alert-text: #b32031;
 }
+html { font-size: 16px; scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--font-body); }
+::selection { background: #b7e8f6; color: #121824; }
+a { color: var(--signal-text); text-underline-offset: 3px; }
+button { font-family: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--signal-text); outline-offset: 3px; }
 
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --color-bg: #131316;
-  --color-bg-secondary: #1f1f23;
-  --color-bg-tertiary: #2a2a2d;
-  --color-bg-elevated: #353438;
-  --color-bg-dim: #0e0e11;
-  --color-bg-bright: #39393c;
-
-  --color-text: #e4e1e6;
-  --color-text-secondary: #c8c5ca;
-  --color-text-tertiary: #91909a;
-
-  --color-primary: #c3c4df;
-  --color-primary-container: #43455b;
-  --color-on-primary: #2d2f44;
-  --color-on-primary-container: #e0e0fc;
-
-  --color-secondary: #80d3e5;
-  --color-secondary-container: #004e5a;
-  --color-on-secondary: #00363f;
-  --color-on-secondary-container: #a4eeff;
-
-  --color-tertiary: #d2c1d6;
-  --color-tertiary-container: #4f4254;
-  --color-on-tertiary: #382c3d;
-  --color-on-tertiary-container: #efddf3;
-
-  --color-error: #ffb4ab;
-  --color-error-container: #93000a;
-  --color-on-error: #690005;
-  --color-on-error-container: #ffdad6;
-  --color-success: #80d3e5;
-  --color-warning: #f59e0b;
-
-  --color-surface-variant: #46464f;
-  --color-outline: #91909a;
-  --color-outline-variant: #46464f;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
-  --shadow-glow-primary: 0 0 20px rgba(195, 196, 223, 0.18);
-  --shadow-glow-tertiary: 0 0 20px rgba(128, 211, 229, 0.18);
-
-  --code-bg: #1e1e2e;
-  --code-decorator: #c792ea;
-  --code-keyword: #82aaff;
-  --code-builtin: #89ddff;
-  --code-string: #c3e88d;
-  --code-comment: #676e95;
-  --code-number: #f78c6c;
-  --code-function: #dcdcaa;
-  --code-type: #ffcb6b;
-  --code-operator: #89ddff;
-  --code-punctuation: #89ddff;
-  --code-plain: #d4d4d4;
-
-  --maivn-header-bg: rgba(19, 19, 22, 0.82);
-  --maivn-glass-border: rgba(255, 255, 255, 0.09);
-  --maivn-glass-bg: linear-gradient(145deg, rgba(53, 52, 56, 0.72) 0%, rgba(31, 31, 35, 0.66) 100%);
-  --maivn-glass-highlight: rgba(255, 255, 255, 0.06);
-  --maivn-grid-line: rgba(148, 163, 184, 0.07);
-  --maivn-focus-ring: rgba(128, 211, 229, 0.3);
+.maivn-skip { position: absolute; left: 1rem; top: -5rem; z-index: 100; padding: .6rem 1rem; background: var(--sheet-raised); color: var(--ink); }
+.maivn-skip:focus { top: 1rem; }
+.maivn-header { background: var(--sheet-raised); color: var(--ink); border-bottom: 1px solid var(--line); }
+.maivn-header-inner { max-width: 76rem; min-height: 4.25rem; margin: auto; padding: 0 clamp(1rem, 3vw, 2.5rem); display: flex; align-items: center; gap: 1rem; box-sizing: border-box; }
+.maivn-brand { padding: .35rem 0; border: 0; background: transparent; }
+.maivn-wordmark > svg { overflow: visible; }
+.maivn-header-product { border-inline-start: 1px solid var(--line); padding-inline-start: 1rem; color: var(--muted); font-size: .875rem; font-weight: 550; white-space: nowrap; }
+.maivn-nav { margin-left: auto; display: flex; align-self: stretch; align-items: stretch; gap: .25rem; }
+.maivn-nav-link { display: inline-flex; align-items: center; color: var(--muted); background: transparent; border: 0; border-block-end: 2px solid transparent; padding: .55rem .85rem; font: 550 .875rem/1.2 var(--font-body); text-decoration: none; white-space: nowrap; }
+.maivn-nav-link:hover { color: var(--ink); background: var(--sheet-surface); }
+.maivn-nav-link[aria-current="page"] { color: var(--ink); border-block-end-color: var(--signal-text); }
+.maivn-nav-link:focus-visible { outline-offset: -4px; }
+.maivn-nav-link > span[aria-hidden] { display: none; }
+@container maivn-page (max-width: 23rem) {
+  .maivn-nav-link > span:first-child { display: none; }
+  .maivn-nav-link > span[aria-hidden] { display: inline; }
 }
-
-/* ----------------------------------------------------------------------------
- * MARK: Page atmosphere
- * ------------------------------------------------------------------------- */
-
-/* Anvil's classic runtime ships Bootstrap 3, which sets html { font-size: 10px }.
-   Every rem in this sheet assumes the standard 16px root; restore it. */
-html {
-  font-size: 16px;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-size: 1rem;
-  font-family: var(--font-body, system-ui, sans-serif);
-  color: var(--color-text, #1a1c1e);
-  background-color: var(--color-bg, #fdfcff);
-  background-image:
-    radial-gradient(circle at 8% 10%, rgba(71, 96, 129, 0.12), transparent 28%),
-    radial-gradient(circle at 92% 4%, rgba(0, 103, 125, 0.12), transparent 26%),
-    radial-gradient(circle at 45% 88%, rgba(106, 85, 131, 0.08), transparent 28%),
-    linear-gradient(180deg, #fdfcff 0%, #f4f3f7 45%, #e8e8eb 100%);
-  background-attachment: fixed;
-}
-
-html[data-theme="dark"] body {
-  background-image:
-    radial-gradient(circle at 10% 15%, rgba(195, 196, 223, 0.16), transparent 35%),
-    radial-gradient(circle at 85% 5%, rgba(128, 211, 229, 0.16), transparent 30%),
-    radial-gradient(circle at 45% 85%, rgba(210, 193, 214, 0.14), transparent 35%),
-    linear-gradient(180deg, #131316 0%, #0e0e11 100%);
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, var(--maivn-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--maivn-grid-line) 1px, transparent 1px);
-  background-size: 34px 34px;
-  -webkit-mask-image: radial-gradient(circle at 50% 30%, black 18%, transparent 78%);
-  mask-image: radial-gradient(circle at 50% 30%, black 18%, transparent 78%);
-}
-
-::selection {
-  background: var(--color-secondary-container);
-  color: var(--color-on-secondary-container);
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-outline-variant) transparent;
-}
-
-/* ----------------------------------------------------------------------------
- * MARK: Shell (standard-page.html)
- * ------------------------------------------------------------------------- */
-
+.maivn-main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2.5rem) 4rem; box-sizing: border-box; flex: 1; }
+.maivn-content { min-width: 0; }
 .maivn-shell {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+  --wash: color-mix(in srgb, var(--cyan) 9%, var(--sheet-raised));
+  --maivn-code-surface: #172332;
+  --maivn-code-gutter: #1e2e40;
+  --maivn-code-string: #a4e2c7;
+  --maivn-code-comment: #a3b4c9;
+  --maivn-code-keyword: #82c8ff;
+  --maivn-code-name: #ffc483;
+  --maivn-color-sunk: var(--wash);
+  background: color-mix(in srgb, var(--paper) 48%, var(--sheet-raised));
 }
-
-.maivn-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  border-bottom: 1px solid var(--color-outline-variant);
-  background: var(--maivn-header-bg);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
-  backdrop-filter: blur(16px) saturate(120%);
+.maivn-shell :is(button, a, select) { transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.maivn-scroll:has(.maivn-home) {
+  background: radial-gradient(ellipse at 75% 0%, color-mix(in srgb, var(--cyan) 8%, transparent), transparent 65%) no-repeat;
+  background-size: 100% 44rem;
 }
+.maivn-footer { border-top: 1px solid var(--line); padding: 1.5rem max(1rem,calc((100% - 71rem)/2)) 5rem; display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; font-size: .875rem; }
+.maivn-footer span { margin-inline-end: auto; color: var(--muted); }
 
-.maivn-header-inner {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0.65rem 1.25rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.maivn-brand {
-  appearance: none;
-  background: transparent;
-  border: none;
-  padding: 0.2rem 0;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-.maivn-brand-logo {
-  height: 1.5rem;
-  width: auto;
-  display: block;
-}
-
-.maivn-brand-logo-dark {
-  display: none;
-}
-
-html[data-theme="dark"] .maivn-brand-logo-light {
-  display: none;
-}
-
-html[data-theme="dark"] .maivn-brand-logo-dark {
-  display: block;
-}
-
-.maivn-nav {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.maivn-nav-link {
-  appearance: none;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  padding: 0.45rem 0.85rem;
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  cursor: pointer;
-  transition: color var(--transition-fast), background var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.maivn-nav-link:hover {
-  color: var(--color-text);
-  background: var(--color-bg-tertiary);
-  border-color: var(--color-outline-variant);
-}
-
-.maivn-theme-toggle {
-  appearance: none;
-  width: 2.2rem;
-  height: 2.2rem;
-  margin-left: 0.35rem;
+.maivn-home h1, .maivn-home h2, .maivn-home h3 { color: var(--ink); }
+.maivn-home p, .maivn-example-source p { color: var(--muted); }
+.maivn-home-hero {
   display: grid;
-  place-items: center;
-  background: transparent;
-  border: 1px solid var(--color-outline-variant);
-  border-radius: var(--radius-full);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: color var(--transition-fast), border-color var(--transition-fast);
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: clamp(2rem, 4.5cqi, 4.25rem);
+  align-items: center;
+  padding: clamp(2.35rem, 5cqi, 4.5rem) 0;
 }
-
-.maivn-theme-toggle:hover {
-  color: var(--color-text);
-  border-color: var(--color-outline);
-}
-
-.maivn-theme-toggle svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.maivn-icon-moon {
-  display: none;
-}
-
-html[data-theme="dark"] .maivn-icon-sun {
-  display: none;
-}
-
-html[data-theme="dark"] .maivn-icon-moon {
+.maivn-home-intro h1 { margin: 0 0 1.3rem; font-size: clamp(2.65rem, 5.55cqi, 4.6rem); font-weight: 730; line-height: 1.035; letter-spacing: -.06em; }
+.maivn-home-intro h1 span { display: block; color: var(--signal-text); }
+.maivn-home-intro p { margin: 0; max-width: 38ch; font-size: clamp(1.03rem, 1.6cqi, 1.2rem); line-height: 1.6; }
+.maivn-home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1.5rem; }
+.maivn-action-primary, .maivn-action-link, .maivn-back-link { display: inline-flex; align-items: center; min-height: 2.75rem; box-sizing: border-box; border: 0; font: 650 .91rem/1.35 var(--font-body); text-decoration: none; }
+.maivn-home-actions .maivn-action-primary { color: var(--on-ignition, #14181f); }
+.maivn-action-primary { padding: .78rem 1.15rem; gap: .65rem; border-radius: .55rem; background: var(--amber); color: var(--on-ignition, #14181f); }
+.maivn-action-primary:hover { background: color-mix(in srgb, var(--amber) 88%, #fff); }
+.maivn-action-link, .maivn-back-link { padding: .5rem 0; background: transparent; color: var(--signal-text); }
+.maivn-action-link:hover, .maivn-back-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.maivn-back-link { gap: .55rem; }
+.maivn-back-link::before, .maivn-example-list button::after, .maivn-ask-starter::after {
+  content: "";
   display: block;
+  width: .45rem;
+  height: .45rem;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-start: 1.5px solid currentColor;
+  transform: rotate(45deg);
 }
+.maivn-back-link::before { transform: rotate(-135deg); }
 
-.maivn-main {
-  flex: 1 0 auto;
-  width: 100%;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 4rem;
-  box-sizing: border-box;
+.maivn-home-demo, .maivn-example-preview {
+  --maivn-panel-padding: 1rem;
+  min-width: 0;
+  scroll-margin-top: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: var(--sheet-raised);
 }
-
-.maivn-content {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-.maivn-footer {
-  flex-shrink: 0;
-  border-top: 1px solid var(--color-outline-variant);
-  padding: 1.1rem 1.25rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.78rem;
-  color: var(--color-text-tertiary);
-}
-
-.maivn-footer a {
-  color: var(--color-secondary);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.maivn-footer a:hover {
-  text-decoration: underline;
-}
-
-.maivn-footer-dot {
-  opacity: 0.5;
-}
-
-/* ----------------------------------------------------------------------------
- * MARK: Hero + showcase blocks
- * ------------------------------------------------------------------------- */
-
-.maivn-hero {
-  text-align: center;
-  padding: 3.25rem 1rem 0.75rem;
-}
-
-.maivn-hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.32rem 0.9rem;
-  border: 1px solid var(--color-tertiary);
-  border-radius: var(--radius-full);
-  background: var(--color-tertiary-container);
-  color: var(--color-on-tertiary-container);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.maivn-hero-title {
-  margin: 1.2rem auto 1rem;
-  max-width: 52rem;
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 6vw, 4.2rem);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  color: var(--color-text);
-}
-
-.maivn-text-gradient {
-  background: linear-gradient(115deg, var(--color-primary) 0%, var(--color-secondary) 55%, var(--color-tertiary) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.maivn-hero-sub {
-  max-width: 40rem;
-  margin: 0 auto;
-  font-size: 1.1rem;
-  line-height: 1.7;
-  color: var(--color-text-secondary);
-}
-
-.maivn-section-label,
-.anvil-role-maivn-section-label,
-.anvil-role-maivn-section-label * {
-  font-family: var(--font-mono) !important;
-  font-size: 0.72rem !important;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text-tertiary) !important;
-}
-
-.anvil-role-maivn-section-label {
-  margin-top: 1.5rem;
-}
-
-.maivn-page-head {
-  padding: 0.75rem 0 0.25rem;
-}
-
-.maivn-page-head h2 {
-  margin: 0 0 0.45rem;
-  font-family: var(--font-display);
-  font-size: 1.85rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--color-text);
-}
-
-.maivn-page-head p {
-  margin: 0;
-  max-width: 44rem;
-  font-size: 0.98rem;
-  line-height: 1.65;
-  color: var(--color-text-secondary);
-}
-
-/* ----------------------------------------------------------------------------
- * MARK: Example cards
- * ------------------------------------------------------------------------- */
-
-.maivn-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 1rem;
-  padding: 0.25rem 0;
-}
-
-.maivn-card {
-  appearance: none;
+.maivn-home-demo {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.55rem;
-  text-align: left;
-  padding: 1.4rem 1.4rem 1.25rem;
-  border: 1px solid var(--maivn-glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--maivn-glass-bg);
-  box-shadow: inset 0 1px 0 var(--maivn-glass-highlight), var(--shadow-sm);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
-  backdrop-filter: blur(14px) saturate(120%);
-  font-family: var(--font-body);
-  color: var(--color-text);
-  cursor: pointer;
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal),
-    border-color var(--transition-normal);
+  box-shadow: 0 18px 42px -16px color-mix(in srgb, var(--signal-text) 24%, transparent), 0 2px 5px color-mix(in srgb, var(--ink) 4%, transparent);
 }
-
-.maivn-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--color-primary);
-  box-shadow: inset 0 1px 0 var(--maivn-glass-highlight), var(--shadow-glow-primary);
-}
-
-.maivn-card:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--maivn-focus-ring);
-}
-
-.maivn-card-tag {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-secondary);
-}
-
-.maivn-card h3 {
-  margin: 0;
-  font-size: 1.06rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--color-text);
-}
-
-.maivn-card p {
-  margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: var(--color-text-secondary);
-}
-
-.maivn-card-link {
-  margin-top: 0.35rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--color-secondary);
-}
-
-/* ----------------------------------------------------------------------------
- * MARK: Buttons (Anvil role classes + bare classes for HTML blocks)
- * ------------------------------------------------------------------------- */
-
-button.anvil-role-maivn-btn-primary,
-.anvil-role-maivn-btn-primary button,
-button.anvil-role-maivn-btn-secondary,
-.anvil-role-maivn-btn-secondary button,
-button.anvil-role-maivn-btn-ghost,
-.anvil-role-maivn-btn-ghost button,
-button.anvil-role-maivn-composer-send,
-.anvil-role-maivn-composer-send button,
-button.anvil-role-maivn-interrupt-submit,
-.anvil-role-maivn-interrupt-submit button,
-.maivn-btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.62rem 1.35rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-lg, 0.75rem);
-  background: transparent;
-  background-image: none;
-  font-family: var(--font-body, system-ui, sans-serif);
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
-  color: var(--color-text, #1a1c1e);
-  text-shadow: none;
-  box-shadow: none;
-  cursor: pointer;
-  transition: transform var(--transition-fast, 150ms ease), box-shadow var(--transition-normal, 220ms ease),
-    filter var(--transition-normal, 220ms ease), background var(--transition-fast, 150ms ease),
-    border-color var(--transition-fast, 150ms ease), color var(--transition-fast, 150ms ease);
-}
-
-button.anvil-role-maivn-btn-primary,
-.anvil-role-maivn-btn-primary button,
-.maivn-btn-primary {
-  background: linear-gradient(90deg, var(--color-primary, #476081), var(--color-secondary, #00677d));
-  border-color: transparent;
-  color: var(--color-on-primary, #ffffff);
-  box-shadow: var(--shadow-glow-primary, 0 14px 30px rgba(71, 96, 129, 0.22));
-}
-
-button.anvil-role-maivn-btn-primary:hover,
-.anvil-role-maivn-btn-primary button:hover,
-.maivn-btn-primary:hover {
-  filter: brightness(1.06);
-  transform: translateY(-2px);
-  color: var(--color-on-primary, #ffffff);
-}
-
-button.anvil-role-maivn-btn-secondary,
-.anvil-role-maivn-btn-secondary button,
-.maivn-btn-secondary {
-  border-color: var(--color-outline-variant, #c3c6cf);
-  background: var(--maivn-glass-bg, rgba(255, 255, 255, 0.7));
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--color-text, #1a1c1e);
-  box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.06));
-}
-
-button.anvil-role-maivn-btn-secondary:hover,
-.anvil-role-maivn-btn-secondary button:hover,
-.maivn-btn-secondary:hover {
-  border-color: var(--color-primary, #476081);
-  transform: translateY(-2px);
-  color: var(--color-text, #1a1c1e);
-}
-
-button.anvil-role-maivn-btn-ghost,
-.anvil-role-maivn-btn-ghost button,
-.maivn-btn-ghost {
-  color: var(--color-text-secondary, #46474a);
-}
-
-button.anvil-role-maivn-btn-ghost:hover,
-.anvil-role-maivn-btn-ghost button:hover,
-.maivn-btn-ghost:hover {
-  background: var(--color-bg-tertiary, #e8e8eb);
-  border-color: var(--color-outline-variant, #c3c6cf);
-  color: var(--color-text, #1a1c1e);
-}
-
-button.anvil-role-maivn-btn-primary:focus-visible,
-.anvil-role-maivn-btn-primary button:focus-visible,
-button.anvil-role-maivn-btn-secondary:focus-visible,
-.anvil-role-maivn-btn-secondary button:focus-visible,
-button.anvil-role-maivn-btn-ghost:focus-visible,
-.anvil-role-maivn-btn-ghost button:focus-visible,
-.maivn-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--maivn-focus-ring, rgba(71, 96, 129, 0.3));
-}
-
-/* ----------------------------------------------------------------------------
- * MARK: Reusable chat components (theme-agnostic via var() fallbacks)
- * ------------------------------------------------------------------------- */
-
-.maivn-chat,
-.anvil-role-maivn-chat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.1rem 1.1rem 1rem;
-  border: 1px solid var(--maivn-glass-border, rgba(155, 173, 197, 0.4));
-  border-radius: var(--radius-xl, 1rem);
-  background: var(--maivn-glass-bg, rgba(255, 255, 255, 0.75));
-  box-shadow: inset 0 1px 0 var(--maivn-glass-highlight, rgba(255, 255, 255, 0.6)),
-    var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.06));
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
-  backdrop-filter: blur(14px) saturate(120%);
-  font-family: var(--font-body, system-ui, sans-serif);
-  color: var(--color-text, #1a1c1e);
-}
-
-.maivn-transcript {
-  max-height: min(55vh, 26rem);
-  overflow-y: auto;
-  padding: 0.15rem;
-}
-
-.maivn-transcript-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.maivn-msg {
-  display: flex;
-  padding: 0.65rem 0.95rem;
-  border-radius: var(--radius-xl, 1rem);
-  max-width: 85%;
-  box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.08));
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-
-.maivn-msg-body > :first-child {
-  margin-top: 0;
-}
-
-.maivn-msg-body > :last-child {
-  margin-bottom: 0;
-}
-
-.maivn-msg-user {
-  align-self: flex-end;
-  background: linear-gradient(115deg, var(--color-primary, #476081), var(--color-secondary, #00677d));
-  color: var(--color-on-primary, #ffffff);
-  border-bottom-right-radius: var(--radius-sm, 0.375rem);
-}
-
-.maivn-msg-assistant {
-  align-self: flex-start;
-  background: var(--color-bg-elevated, #ffffff);
-  border: 1px solid var(--color-outline-variant, #c3c6cf);
-  color: var(--color-text, #1a1c1e);
-  border-bottom-left-radius: var(--radius-sm, 0.375rem);
-}
-
-.maivn-msg-error {
-  align-self: stretch;
-  max-width: none;
-  background: var(--color-error-container, #ffdad6);
-  border: 1px solid var(--color-error, #ba1a1a);
-  color: var(--color-on-error-container, #410002);
-}
-
-.maivn-msg-streaming .maivn-msg-body::after {
-  content: "|";
-  margin-left: 0.1em;
-  color: var(--color-secondary, #00677d);
-  animation: maivn-blink 1s step-end infinite;
-}
-
-@keyframes maivn-blink {
-  50% { opacity: 0; }
-}
-
-.maivn-msg-processing {
-  opacity: 0.95;
-}
-
-.maivn-processing {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.15rem 0;
-  color: var(--color-text-secondary, #43474e);
-}
-
-.maivn-processing-icon {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--color-secondary, #00677d) 15%, transparent);
-  position: relative;
-  flex: 0 0 auto;
-}
-
-.maivn-processing-icon::before {
+.maivn-home-demo::before {
   content: "";
   position: absolute;
-  inset: 0.45rem;
-  border-radius: 0.15rem;
-  border: 2px solid var(--color-secondary, #00677d);
-  opacity: 0.85;
-  animation: maivn-pulse 1.6s ease-in-out infinite;
+  z-index: -1;
+  inset: -1.35rem -1.35rem -1.35rem -2.15rem;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--signal-text) 25%, transparent) 1px, transparent 1.6px);
+  background-size: 14px 14px;
+  pointer-events: none;
+}
+.maivn-home-hero { isolation: isolate; }
+.maivn-demo-heading { display: flex; align-items: center; gap: .65rem; padding: .85rem 1rem; border-bottom: 1px solid var(--line); color: var(--ink); }
+.maivn-demo-heading img { flex: none; object-fit: contain; }
+.maivn-home-demo .maivn-demo-heading { padding-block: .4rem; }
+.maivn-replay { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.5rem; padding: .35rem .55rem; border: 0; background: transparent; border-radius: .45rem; color: var(--signal-text); font: 620 .82rem/1.3 var(--font-body); }
+.maivn-replay:hover { background: var(--wash); }
+.maivn-replay:focus-visible { outline-offset: -1px; }
+.maivn-demo-heading h2 { min-width: 0; flex: 1; margin: 0; color: var(--ink); font-size: .92rem; font-weight: 650; letter-spacing: -.012em; }
+.maivn-simulation { flex: none; display: inline-flex; align-items: center; padding: .13rem .52rem; border: 1px solid var(--line); border-radius: 5px; background: var(--sheet-surface); color: var(--muted); font-size: .72rem; font-weight: 650; }
+:is(.maivn-home-demo, .maivn-example-preview) .anvil-role-maivn-chat { border: 0; border-radius: 0 0 .85rem .85rem; }
+.maivn-home-demo .maivn-ui .maivn-transcript { height: 20rem; padding-block: .15rem .65rem; }
+.maivn-home-demo .maivn-ui .maivn-transcript-inner { gap: .75rem; }
+.maivn-home-demo .maivn-ui .maivn-msg-user .maivn-msg-header { display: none; }
+.maivn-home-demo .maivn-code-block { margin: .7rem 0 .35rem; }
+.maivn-home-demo .maivn-ui .maivn-msg-user .maivn-msg-body { background: var(--wash); }
+.maivn-home-demo .maivn-ui .maivn-composer-actions { display: none; }
+
+.maivn-home-capabilities, .maivn-home-examples { border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 6cqi, 5rem); padding: clamp(1.75rem, 4cqi, 3.25rem) 0; }
+.maivn-home :is(.maivn-home-capabilities, .maivn-home-examples) h2 { font-size: clamp(1.55rem, 3cqi, 2.1rem); letter-spacing: -.038em; line-height: 1.14; margin: .1rem 0 .7rem; }
+.maivn-home :is(.maivn-home-capabilities, .maivn-home-examples) > div:first-child p { margin: 0; max-width: 34ch; }
+.maivn-capability-list { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1.8rem; }
+.maivn-capability-list h3 { font-size: .98rem; letter-spacing: -.015em; margin: 0 0 .35rem; }
+.maivn-capability-list p { margin: 0; line-height: 1.6; font-size: .9rem; }
+.maivn-capability-list > button { grid-column: 1 / -1; justify-self: start; }
+.maivn-example-list button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .16rem 1rem; align-items: center; width: 100%; background: var(--sheet-raised); border: 1px solid var(--line); border-radius: .65rem; padding: .8rem 1.15rem .8rem .95rem; text-align: start; color: var(--ink); font: inherit; }
+.maivn-example-list button + button { margin-top: .6rem; }
+.maivn-example-list svg { grid-area: 1 / 1 / 3; width: 1.4rem; height: 1.4rem; padding: .55rem; box-sizing: content-box; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; color: var(--signal-text); background: var(--wash); border-radius: .55rem; }
+.maivn-example-list button::after { color: var(--signal-text); grid-area: 1 / 3 / 3; }
+.maivn-example-list button:hover { border-color: var(--signal-text); box-shadow: 0 3px 12px color-mix(in srgb, var(--ink) 6%, transparent); }
+.maivn-example-list button span { grid-area: 2 / 2; color: var(--muted); font-size: .875rem; line-height: 1.35; }
+.maivn-example-list button strong { font-size: .96rem; line-height: 1.4; }
+.maivn-home-next { background: var(--sheet-raised); border: 1px solid var(--line); border-inline-start: 3px solid var(--cyan); border-radius: 6px; padding: clamp(1.35rem, 3cqi, 2.3rem); display: flex; justify-content: space-between; align-items: center; gap: 1rem 2rem; }
+.maivn-home-next h2 { font-size: 1.4rem; letter-spacing: -.025em; margin: 0 0 .25rem; }
+.maivn-home-next p { margin: 0; }
+.maivn-home-next .maivn-home-actions { margin: 0; }
+.maivn-home-actions a { font-weight: 650; }
+.maivn-guide-next .maivn-home-actions { margin-top: 1.2rem; }
+.maivn-page-head { padding: clamp(2rem, 4cqi, 3.75rem) 0 1.65rem; max-width: 46rem; }
+.maivn-page-head h1, .maivn-doc h1 { font-size: clamp(2rem, 4.4cqi, 3.4rem); font-weight: 720; letter-spacing: -.049em; line-height: 1.1; margin: 0 0 .9rem; }
+.maivn-page-head p, .maivn-note { color: var(--muted); }
+.maivn-page-head p { margin: 0; font-size: 1.06rem; }
+.maivn-example .maivn-page-head { padding-top: clamp(1.25rem, 2.5cqi, 2rem); }
+.maivn-example .maivn-back-link { margin: -.5rem 0 .65rem; }
+.maivn-example-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+.maivn-example-source { min-width: 0; padding: 0 1.1rem .35rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--sheet-raised); }
+.maivn-example-source p { margin: .9rem 0; font-size: .9rem; line-height: 1.55; }
+.maivn-source summary { min-height: 1.55rem; padding: .85rem 1.1rem; margin-inline: -1.1rem; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--signal-text); font-weight: 650; font-size: .94rem; }
+.maivn-source summary::marker { color: var(--signal-text); }
+.maivn-source summary:focus-visible { outline-offset: -4px; border-radius: .8rem; }
+.maivn-source[open] summary { color: var(--ink); }
+.maivn-source .maivn-code-block { margin: .8rem 0; }
+.maivn-shell .maivn-code-block { container: snippet / inline-size; }
+@container snippet (max-width: 47rem) {
+  .maivn-shell .maivn-code-block pre.maivn-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .maivn-shell .maivn-code-block .maivn-code-gutter { display: none; }
+}
+.maivn-note { margin: 1rem 0 0; font-size: .9rem; }
+.maivn-doc p, .maivn-doc li { max-width: 75ch; line-height: 1.7; }
+.maivn-doc section { scroll-margin-top: 1.5rem; }
+.anvil-role-maivn-btn-primary button, .anvil-role-maivn-btn-secondary button, .anvil-role-maivn-btn-ghost button { border-radius: 6px; padding: .65rem 1rem; font-weight: 650; }
+.anvil-role-maivn-btn-primary button { background: var(--amber); color: var(--on-ignition, #14181f); border: 1px solid var(--amber); }
+.anvil-role-maivn-btn-secondary button, .anvil-role-maivn-btn-ghost button { color: var(--signal-text); background: transparent; border: 1px solid var(--line); }
+.maivn-powered { font-size: .75rem; }
+@container (min-width: 65rem) {
+  .maivn-example-layout, .maivn-component-preview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .maivn-example-preview { position: sticky; top: 1.25rem; }
+  .maivn-example-preview .maivn-ui .maivn-transcript { max-height: clamp(12rem, 100cqh - 21rem, 31rem); }
+}
+@container (max-width: 50rem) {
+  .maivn-home-hero { grid-template-columns: minmax(0, 1fr); }
+  .maivn-home-intro h1 { font-size: clamp(2.45rem, 11cqi, 4rem); }
+  .maivn-home-intro p { max-width: 48ch; }
+  .maivn-home-actions { margin-top: 1.15rem; }
+  .maivn-home-demo::before { inset: -.75rem -.5rem -.75rem -.5rem; }
+}
+@container (max-width: 36rem) {
+  .maivn-home-capabilities, .maivn-home-examples { grid-template-columns: 1fr; }
+  .maivn-home-next { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 600px) {
+  .maivn-header-inner { flex-wrap: wrap; gap: 0 .85rem; padding-top: .5rem; }
+  .maivn-header-product { padding-inline-start: .75rem; }
+  .maivn-nav { width: 100%; margin-left: 0; gap: 0; flex-wrap: wrap; }
+  .maivn-nav-link { min-height: 2.55rem; padding: .25rem clamp(.3rem, 1.3vw, .6rem); box-sizing: border-box; font-size: .8rem; }
+  .maivn-capability-list { grid-template-columns: 1fr; gap: .95rem; }
+  .maivn-example-list button { gap: .2rem .65rem; }
+  .maivn-home-demo .maivn-ui .maivn-transcript { height: 22rem; }
+  .maivn-home-demo, .maivn-example-preview { --maivn-panel-padding: .7rem; }
+  .maivn-home-actions { gap: .5rem .85rem; }
+  .maivn-home-actions .maivn-action-primary { padding-inline: .85rem; }
+  .maivn-demo-heading { gap: .45rem; padding-inline: .8rem; }
+  .maivn-home-demo .maivn-demo-heading img { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-.maivn-processing-label {
-  font-size: 0.92rem;
+/* The main column owns page scrolling. The assistant has its own transcript scroll. */
+.maivn-shell { display: flex; align-items: stretch; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
+.maivn-page { container: maivn-page / inline-size; flex: 1 1 auto; min-width: 0; height: 100%; display: flex; flex-direction: column; }
+.maivn-header { flex: none; position: relative; z-index: 40; }
+.maivn-scroll { container: maivn-scroll / size; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.maivn-scroll > .maivn-main { flex: 1 0 auto; }
+.maivn-shell :is(.maivn-scroll, .maivn-guide-nav, .maivn-ask-chat > :first-child) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 42%, transparent) transparent;
+}
+@container maivn-page (max-width: 59rem) {
+  .maivn-header-inner { flex-wrap: wrap; gap: 0 .85rem; padding-top: .5rem; }
+  .maivn-nav { order: 1; width: 100%; margin-left: 0; gap: 0; flex-wrap: wrap; }
+  .maivn-ask-launcher { margin-inline-start: auto; }
+  .maivn-nav-link { min-height: 2.65rem; }
+}
+@container maivn-page (max-width: 26rem) {
+  .maivn-header-product { display: none; }
+  .maivn-nav { justify-content: space-between; }
 }
 
-.maivn-processing-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.18rem;
+/* Integration guide */
+.maivn-shell:has(.maivn-guide-layout) .maivn-main { max-width: none; margin: 0; padding: 0; }
+.maivn-guide-layout { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); align-items: start; }
+.maivn-guide-layout > .maivn-doc { box-sizing: border-box; justify-self: center; width: min(100%, 55rem); min-width: 0; margin: 0; padding: clamp(1.75rem, 4cqi, 3.5rem) clamp(1.25rem, 4cqi, 3.5rem) 4rem; }
+.maivn-doc h2 { font-size: 1.55rem; letter-spacing: -.025em; line-height: 1.3; margin: 1rem 0 .7rem; }
+.maivn-doc section { border-top: 1px solid var(--line); padding-top: .4rem; margin-top: 2.5rem; }
+.maivn-doc :is(p, li) { color: var(--muted); }
+.maivn-doc strong { color: var(--ink); }
+.maivn-doc code:not(pre code) { background: var(--sheet-sunk); color: var(--ink); border-radius: 4px; padding: .12rem .3rem; font-size: .88em; white-space: normal; overflow-wrap: anywhere; }
+.maivn-guide-lead { font-size: 1.1rem; }
+.maivn-guide-route { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; padding: .45rem 0; }
+.maivn-guide-route a { display: inline-flex; align-items: center; min-height: 2rem; gap: .55rem; font-size: .88rem; font-weight: 600; text-decoration: none; }
+.maivn-guide-route a:hover { text-decoration: underline; }
+.maivn-guide-route a::before { content: "→"; }
+.maivn-doc #setup > ol { padding-inline-start: 1.75rem; }
+.maivn-doc #setup > ol > li { padding: 0 0 .9rem .45rem; }
+.maivn-doc #setup > ol > li::marker { color: var(--signal-text); font-weight: 700; }
+.maivn-doc section:focus-visible { outline-offset: .45rem; border-radius: .4rem; }
+.maivn-doc table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: .85rem; }
+.maivn-doc caption { text-align: start; font-weight: 600; margin-bottom: .8rem; color: var(--muted); }
+.maivn-doc th, .maivn-doc td { text-align: start; vertical-align: top; padding: .75rem .6rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.maivn-doc th { font-weight: 650; background: var(--sheet-raised); }
+.maivn-doc td:first-child { font-weight: 600; }
+.maivn-guide-sidebar { position: sticky; top: 0; display: flex; flex-direction: column; height: 100cqh; min-height: 0; box-sizing: border-box; border-inline-end: 1px solid var(--line); background: var(--sheet-raised); }
+.maivn-guide-toggle { display: none; }
+#guide-topics { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.maivn-guide-search { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .7rem .5rem; padding: 1.2rem 1rem 1rem; border-bottom: 1px solid var(--line); }
+.maivn-guide-search label { color: var(--ink); font-weight: 650; letter-spacing: -.015em; }
+.maivn-guide-hint { color: var(--muted); font-size: .78rem; }
+.maivn-guide-search input { grid-column: 1 / -1; width: 100%; padding: .65rem .75rem; box-sizing: border-box; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet-surface); color: var(--ink); font: 400 1rem/1.25 var(--font-body); }
+.maivn-guide-search input:focus { outline: 2px solid var(--signal-text); outline-offset: -1px; background: var(--sheet-raised); }
+.maivn-guide-search input::placeholder { color: var(--muted); opacity: 1; }
+.maivn-guide-empty { margin: .85rem 1rem 0; color: var(--muted); font-size: .85rem; }
+.maivn-guide-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: .55rem .6rem 1rem; }
+.maivn-guide-group { margin: .25rem 0; }
+.maivn-guide-group[hidden], .maivn-guide-nav a[hidden] { display: none; }
+.maivn-guide-group summary { display: flex; align-items: center; gap: .4rem; padding: .5rem; border-radius: 5px; color: var(--ink); font-size: .83rem; font-weight: 650; cursor: pointer; list-style: none; }
+.maivn-guide-group summary::-webkit-details-marker { display: none; }
+.maivn-guide-chevron { flex: none; color: var(--muted); transition: transform .15s ease; }
+.maivn-guide-group[open] > summary .maivn-guide-chevron { transform: rotate(90deg); }
+.maivn-guide-count { margin-inline-start: auto; color: var(--muted); font-size: .72rem; font-weight: 550; }
+.maivn-guide-nav a { display: block; margin: 1px 0 1px 1.05rem; padding: .44rem .6rem; border-inline-start: 2px solid var(--line); color: var(--muted); font-size: .85rem; line-height: 1.4; text-decoration: none; }
+.maivn-guide-nav :is(a, summary):hover { background: var(--sheet-surface); color: var(--ink); }
+.maivn-guide-nav :is(a, summary):focus-visible { outline-offset: -2px; }
+.maivn-guide-nav a[aria-current="location"] { border-inline-start-color: var(--signal-text); background: color-mix(in srgb, var(--cyan) 9%, var(--sheet-raised)); color: var(--ink); font-weight: 650; }
+.maivn-guide-ask { flex: none; display: flex; align-items: center; justify-content: center; gap: .55rem; margin: 0; padding: .85rem 1rem; border: 0; border-top: 1px solid var(--line); background: var(--sheet-raised); color: var(--signal-text); font: 650 .875rem/1 var(--font-body); }
+.maivn-guide-ask:hover { background: var(--sheet-sunk); }
+.maivn-guide-ask img { width: 18px; height: 18px; object-fit: contain; }
+@container maivn-scroll (max-width: 52rem) {
+  .maivn-guide-layout { grid-template-columns: minmax(0, 1fr); }
+  .maivn-guide-sidebar { z-index: 5; height: auto; max-height: 88cqh; border: 0; border-bottom: 1px solid var(--line); }
+  .maivn-guide-toggle { flex: none; display: flex; align-items: center; gap: .6rem; padding: .6rem 1rem; min-height: 3rem; background: var(--sheet-raised); color: var(--signal-text); border: 0; font: 650 .9rem/1.4 var(--font-body); }
+  .maivn-guide-toggle:focus-visible { outline-offset: -3px; }
+  .maivn-guide-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .maivn-guide-toggle[aria-expanded="false"] + #guide-topics { display: none; }
+  #guide-topics { flex: auto; overflow-y: auto; }
+  .maivn-guide-search { padding-top: .25rem; }
+  .maivn-guide-nav { min-height: 6.5rem; }
+  .maivn-doc section { scroll-margin-top: 3.5rem; }
+  .maivn-guide-layout > .maivn-doc { padding-top: 1.65rem; }
+  .maivn-guide-route { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: .2rem .8rem; }
 }
 
-.maivn-processing-dots i {
-  display: inline-block;
-  width: 0.28rem;
-  height: 0.28rem;
-  border-radius: 999px;
-  background: var(--color-secondary, #00677d);
-  animation: maivn-dot-bounce 1.4s infinite ease-in-out;
+/* Live component gallery */
+.maivn-components-index { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.5rem; }
+.maivn-components-index a { display: inline-flex; align-items: center; min-height: 2.4rem; padding: .1rem .7rem; box-sizing: border-box; border: 1px solid var(--line); border-radius: 5px; background: var(--sheet-raised); color: var(--ink); font-size: .84rem; text-decoration: none; }
+.maivn-components-index a:hover { border-color: var(--signal-text); }
+.maivn-index-toggle { display: none; }
+@container maivn-scroll (max-width: 55rem) {
+  .maivn-index-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--sheet-raised); color: var(--signal-text); font: 620 .93rem/1.4 var(--font-body); }
+  .maivn-index-toggle::after { content: ""; width: .5rem; height: .5rem; transform: rotate(45deg); border-inline-end: 2px solid; border-block-end: 2px solid; }
+  .maivn-index-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
+  .maivn-index-toggle[aria-expanded="false"] + .maivn-components-index { display: none; }
+  .maivn-components-index { margin-top: .6rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+  .maivn-components-page #c-panel { border-top: 0; padding-top: 1.5rem; }
 }
+.maivn-scenario { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .9rem 1.25rem; margin-bottom: 1.1rem; align-items: center; }
+.maivn-live .maivn-scenario p { margin: 0; }
+.maivn-scenario label { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; color: var(--muted); font-size: .9rem; font-weight: 550; }
+.maivn-scenario select { flex: auto; min-height: 2.75rem; max-width: 100%; padding: .5rem .85rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--sheet-raised); color: var(--ink); cursor: pointer; font: 600 .95rem var(--font-body); }
+.maivn-scenario select:hover { border-color: var(--signal-text); }
+.maivn-component-preview { display: grid; align-items: start; gap: 1.4rem; }
+.maivn-component-preview > * { min-width: 0; }
+.maivn-component-preview .maivn-code-block { margin-top: 0; }
+.maivn-panel-wiring h3 { margin: 1.25rem 0 .4rem; font-weight: 650; font-size: 1.02rem; }
+.maivn-panel-wiring p { color: var(--muted); font-size: .93rem; margin: 0; max-width: 52ch; }
+.maivn-panel-wiring code { color: var(--ink); font-size: .9em; background: var(--sheet-sunk); padding: .1rem .25rem; border-radius: .2rem; }
+.maivn-shell :is(.maivn-example-preview, .maivn-component-preview) .maivn-empty { margin: auto; padding: 1.65rem 1rem; text-align: center; max-width: 23rem; }
+.maivn-shell :is(.maivn-example-preview, .maivn-component-preview) .maivn-empty strong { margin-bottom: .4rem; font-size: 1.2rem; }
+.maivn-shell :is(.maivn-example-preview, .maivn-component-preview) .maivn-empty::before { content: ""; display: block; width: 2.15rem; height: 2.15rem; margin: 0 auto .95rem; background: url('_/theme/maivn-brain-v2-light.svg') center / contain no-repeat; }
+.maivn-live { min-width: 0; padding: 2rem 0; border-top: 1px solid var(--line); scroll-margin-top: 1.5rem; }
+.maivn-live header h2 { font-size: 1.3rem; margin: 0 0 .4rem; font-family: var(--font-mono, ui-monospace, Consolas, monospace); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.maivn-live header p, .maivn-live-pieces > p { max-width: 62ch; margin: 0 0 1.15rem; color: var(--muted); font-size: .94rem; }
+.maivn-preview-switches { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: 1rem; }
+.maivn-preview-switches .anvil-button { flex: 0 1 auto; margin: 0; }
+.maivn-preview-switches button { min-height: 2.45rem; font: 550 .82rem/1.25 var(--font-body); padding: .4rem .65rem; border: 1px solid var(--line); border-radius: 5px; background: var(--sheet-raised); color: var(--muted); box-shadow: none; text-transform: none; white-space: normal; }
+.maivn-preview-switches button:hover { border-color: var(--signal-text); color: var(--ink); }
+.maivn-preview-switches .anvil-role-maivn-preview-tab-active button { border-color: var(--signal-text); background: color-mix(in srgb, var(--cyan) 10%, var(--sheet-raised)); color: var(--ink); }
+.maivn-live-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.maivn-live-actions .anvil-button { margin: 0; }
+#c-run:has(.maivn-run-status:not([data-status="ready"])) .maivn-live-actions { display: none; }
+.maivn-live-actions .anvil-role-maivn-btn-primary button:is(:hover, :focus, :active) { background: color-mix(in srgb, var(--amber) 88%, #fff); color: var(--on-ignition, #14181f); border-color: var(--amber); }
+.maivn-live :is(.maivn-live-actions, .maivn-preview-switches) button:focus-visible { outline: 2px solid var(--signal-text); outline-offset: -3px; }
+.maivn-live .maivn-transcript { max-height: 26rem; }
+.maivn-live-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 2rem; }
+.maivn-badge-tiles { display: flex; flex-wrap: wrap; gap: 1rem; }
+.maivn-badge-tiles > * { padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.maivn-badge-tiles > [data-theme="dark"] { background: #121824; border-color: #202a3a; }
+.anvil-role-maivn-preview-answer { font-size: .88rem; color: var(--muted); margin-top: .7rem; overflow-wrap: anywhere; }
+.maivn-component-next, .maivn-live-pieces { border-top: 1px solid var(--line); padding: 2rem 0 0; }
+.maivn-component-next h2, .maivn-live-pieces > h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
+.maivn-component-next p { color: var(--muted); }
+.maivn-live-pieces .maivn-live { padding: 1.25rem 0; }
 
-.maivn-processing-dots i:nth-child(2) {
-  animation-delay: 0.2s;
+/* Ask mAIvn: docked beside the page, full screen on narrow displays. */
+.maivn-ask-launcher { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .8rem; border: 1px solid var(--signal-text); border-radius: 9px; background: var(--sheet-raised); color: var(--ink); font: 650 .88rem/1 var(--font-body); white-space: nowrap; }
+.maivn-ask-launcher:hover { background: color-mix(in srgb, var(--cyan) 10%, var(--sheet-raised)); }
+.maivn-ask-launcher img { width: 18px; height: 18px; object-fit: contain; }
+.maivn-shell[data-assistant="open"] .maivn-ask-launcher { display: none; }
+.maivn-ask-drawer { display: none; }
+.maivn-shell[data-assistant="open"] .maivn-ask-drawer { display: flex; flex-direction: column; flex: none; position: relative; width: clamp(20rem, var(--maivn-ask-width, 27rem), 70vw); height: 100%; border-inline-start: 1px solid var(--line); background: var(--sheet-surface); }
+.maivn-ask-drawer > *, .maivn-ask, .maivn-ask-chat, .maivn-ask-chat > * { min-height: 0; }
+.maivn-ask-drawer > * { flex: 1 1 auto; display: flex; flex-direction: column; }
+.maivn-ask { flex: 1 1 auto; display: flex; flex-direction: column; height: 100%; }
+.maivn-ask-header { display: flex; flex: none; align-items: center; gap: .5rem; min-height: 4.25rem; box-sizing: border-box; padding: .45rem .75rem .45rem 1rem; border-bottom: 1px solid var(--line); background: var(--sheet-raised); }
+.maivn-ask-header h2 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.maivn-ask-mark { width: 20px; height: 20px; flex: none; object-fit: contain; }
+.maivn-live-status { display: inline-flex; align-items: center; gap: .35rem; color: var(--nominal-text); font-size: .72rem; font-weight: 650; margin-inline-end: auto; }
+.maivn-live-status::before { content: ""; width: .36rem; height: .36rem; border-radius: 100%; background: currentColor; }
+.maivn-ask-icon, .maivn-ask-new { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; flex: none; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); }
+.maivn-ask-icon { width: 2.75rem; }
+.maivn-ask-new { gap: .35rem; padding: 0 .5rem; font: 650 .8rem/1 var(--font-body); }
+.maivn-ask :is(.maivn-ask-new, .maivn-ask-icon):hover { border-color: var(--line); background: var(--sheet-surface); color: var(--ink); }
+.maivn-ask[data-empty="true"] .maivn-ask-new { display: none; }
+.maivn-ask-reading { padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
+.maivn-ask-reading > * { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
+.maivn-ask-reading-label { flex: none; color: var(--muted); font-size: .75rem; }
+.maivn-ask-reading-title { overflow: hidden; color: var(--ink); font-size: .81rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.maivn-ask-chat { flex: 1 1 0; display: flex; flex-direction: column; }
+.maivn-ask-chat > :first-child { flex: 0 1 auto; overflow-y: auto; }
+.maivn-ask-chat > :last-child { flex: 1 0 4.75rem; display: flex; flex-direction: column; }
+.maivn-ask-welcome { padding: clamp(1rem, 5vh, 2.35rem) 1rem .8rem; }
+.maivn-ask-welcome h3 { margin: 0 0 .4rem; font-size: clamp(1.2rem, 3vw, 1.6rem); font-weight: 710; line-height: 1.18; letter-spacing: -.035em; }
+.maivn-ask-welcome p { margin: 0; max-width: 36ch; color: var(--muted); font-size: .89rem; line-height: 1.6; }
+.maivn-ask-starters { display: grid; gap: .6rem; padding: .4rem 1rem .6rem; }
+.maivn-ask-prompt-label { font: 600 .78rem/1.5 var(--font-body); color: var(--muted); }
+.maivn-ask-starter { display: flex; align-items: center; justify-content: space-between; gap: .85rem; min-height: 3rem; text-align: start; border: 1px solid var(--line); border-radius: .65rem; background: var(--sheet-raised); color: var(--ink); padding: .75rem .95rem; font: 550 .89rem/1.45 var(--font-body); }
+.maivn-ask-starter::after { flex: none; color: var(--signal-text); }
+.maivn-ask-starter:hover { border-color: var(--signal-text); background: var(--wash); }
+.maivn-ask-chat .anvil-role-maivn-chat { --maivn-panel-padding: 0; flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; border: 0; border-radius: 0; background: transparent; }
+.maivn-ask-chat .anvil-role-maivn-chat .anvil-panel-section { flex: none; width: 100%; margin: 0; }
+.maivn-ask-chat .anvil-role-maivn-chat .anvil-panel-section:has(.maivn-transcript),
+.maivn-ask-chat .anvil-role-maivn-chat .anvil-panel-section:has(.maivn-transcript) :is(.anvil-panel-section-container, .anvil-panel-section-gutter, .anvil-panel-row, .anvil-panel-col, .col-padding, .maivn-ui) { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: none; margin: 0; }
+.maivn-ask-chat .maivn-empty { display: none; }
+.maivn-ask-drawer .maivn-ask-chat .maivn-transcript { flex: 1 1 0; min-height: 0; max-height: none; padding: 1rem 1rem 1.5rem; }
+.maivn-ask[data-empty="true"] .maivn-transcript { padding: 0; }
+.maivn-ask-drawer .maivn-ask-chat .anvil-role-maivn-chat :is(.anvil-spacing-above-small, .anvil-spacing-below-small) { margin-block: 0; }
+.maivn-ask-drawer .maivn-ask-chat .maivn-composer { padding: .45rem .85rem .5rem; }
+.maivn-ask-drawer .maivn-ask-chat .maivn-composer[data-mode="message"] .maivn-composer-actions { display: none; }
+.maivn-ask-privacy { flex: none; padding: .25rem 1rem max(.7rem, env(safe-area-inset-bottom)); color: var(--muted); font-size: .73rem; line-height: 1.45; }
+.maivn-ask-privacy p { margin: 0; }
+.maivn-ask-privacy summary { width: fit-content; padding: .2rem 0; cursor: pointer; color: var(--signal-text); font-weight: 600; }
+.maivn-ask-privacy details p { max-width: 48ch; margin: .15rem 0 .2rem; }
+.maivn-ask-drawer .maivn-ask-resize { position: absolute; inset: 0 auto 0 -5px; z-index: 2; flex: none; display: block; width: 10px; cursor: col-resize; touch-action: none; }
+.maivn-ask-resize::after { content: ""; position: absolute; inset: 0 auto 0 4px; width: 2px; background: transparent; }
+.maivn-ask-resize:is(:hover, :focus-visible)::after, .maivn-ask-resizing .maivn-ask-resize::after { background: var(--signal-text); }
+.maivn-ask-resize:focus-visible { outline: none; }
+.maivn-ask-resizing, .maivn-ask-resizing * { cursor: col-resize !important; user-select: none; }
+@media (max-width: 780px) {
+  .maivn-shell[data-assistant="open"] .maivn-ask-drawer { position: fixed; inset: 0; z-index: 90; width: 100%; border: 0; }
+  .maivn-ask-drawer .maivn-ask-resize { display: none; }
 }
-
-.maivn-processing-dots i:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes maivn-pulse {
-  0%, 100% { opacity: 0.45; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes maivn-dot-bounce {
-  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
-  40% { transform: translateY(-0.18rem); opacity: 1; }
-}
-
-.maivn-code,
-.maivn-result {
-  background: var(--code-bg, #f1f5f9);
-  color: var(--code-plain, #1e293b);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.82rem;
-  line-height: 1.6;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--color-outline-variant, #c3c6cf);
-  border-radius: var(--radius-md, 0.5rem);
-  overflow-x: auto;
-}
-
-/* Composer row: input grows, controls hug the right edge. */
-.maivn-composer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.6rem;
-}
-
-.maivn-composer-grow {
-  flex: 1 1 16rem;
-  min-width: 0;
-}
-
-.maivn-composer-grow textarea {
-  width: 100%;
-}
-
-.maivn-composer-actions {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-textarea.anvil-role-maivn-composer-input,
-.anvil-role-maivn-composer-input textarea,
-.anvil-role-maivn-composer-input {
-  flex: 1 1 16rem;
-  min-height: 2.8rem;
-  box-sizing: border-box;
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--color-outline-variant, #c3c6cf);
-  border-radius: var(--radius-lg, 0.75rem);
-  background: var(--color-bg-secondary, #f4f3f7);
-  background-image: none;
-  font-family: var(--font-body, system-ui, sans-serif);
-  font-size: 0.95rem;
-  color: var(--color-text, #1a1c1e);
-  box-shadow: none;
-  resize: vertical;
-  transition: border-color var(--transition-fast, 150ms ease), box-shadow var(--transition-fast, 150ms ease);
-}
-
-textarea.anvil-role-maivn-composer-input::placeholder,
-.anvil-role-maivn-composer-input textarea::placeholder {
-  color: var(--color-text-tertiary, #5a5e66);
-}
-
-textarea.anvil-role-maivn-composer-input:focus,
-.anvil-role-maivn-composer-input textarea:focus {
-  outline: none;
-  border-color: var(--color-primary, #476081);
-  box-shadow: 0 0 0 3px var(--maivn-focus-ring, rgba(71, 96, 129, 0.3));
-}
-
-.anvil-role-maivn-composer-files,
-.anvil-role-maivn-composer-files label,
-.anvil-role-maivn-composer-files a {
-  font-family: var(--font-body, system-ui, sans-serif);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--color-secondary, #00677d);
-}
-
-button.anvil-role-maivn-composer-send,
-.anvil-role-maivn-composer-send button {
-  background: linear-gradient(90deg, var(--color-primary, #476081), var(--color-secondary, #00677d));
-  border-color: transparent;
-  border-radius: var(--radius-full, 9999px);
-  color: var(--color-on-primary, #ffffff);
-  box-shadow: var(--shadow-glow-primary, 0 14px 30px rgba(71, 96, 129, 0.22));
-}
-
-button.anvil-role-maivn-composer-send:hover,
-.anvil-role-maivn-composer-send button:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  color: var(--color-on-primary, #ffffff);
-}
-
-/* Activity feed */
-.maivn-feed {
-  border: 1px solid var(--color-outline-variant, #c3c6cf);
-  border-radius: var(--radius-lg, 0.75rem);
-  background: var(--color-bg-secondary, #f4f3f7);
-  font-size: 0.83rem;
-  overflow: hidden;
-}
-
-.maivn-feed-header {
-  appearance: none;
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: none;
-  padding: 0.5rem 0.85rem;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text-tertiary, #5a5e66);
-  cursor: pointer;
-  transition: color var(--transition-fast, 150ms ease);
-}
-
-.maivn-feed-header:hover {
-  color: var(--color-text, #1a1c1e);
-}
-
-.maivn-feed-list {
-  list-style: none;
-  margin: 0;
-  padding: 0.1rem 0.85rem 0.6rem;
-}
-
-.maivn-feed-item {
-  display: flex;
-  gap: 0.6rem;
-  padding: 0.22rem 0;
-  border-top: 1px dashed var(--color-outline-variant, #c3c6cf);
-}
-
-.maivn-feed-item:first-child {
-  border-top: none;
-}
-
-.maivn-feed-kind {
-  flex: 0 0 auto;
-  min-width: 6.5rem;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: var(--color-tertiary, #6a5583);
-  font-weight: 600;
-}
-
-.maivn-feed-detail {
-  color: var(--color-text-secondary, #46474a);
-}
-
-/* Interrupt prompt */
-.anvil-role-maivn-interrupt {
-  border: 1px solid var(--color-tertiary, #6a5583);
-  border-radius: var(--radius-lg, 0.75rem);
-  background: var(--color-tertiary-container, #eedcff);
-  padding: 0.9rem 1rem;
-}
-
-.maivn-interrupt-prompt,
-.anvil-role-maivn-interrupt-prompt,
-.anvil-role-maivn-interrupt-prompt * {
-  font-weight: 700;
-  color: var(--color-on-tertiary-container, #24123c) !important;
-}
-
-button.anvil-role-maivn-interrupt-submit,
-.anvil-role-maivn-interrupt-submit button,
-.maivn-interrupt-submit {
-  background: var(--color-secondary, #00677d);
-  border-color: transparent;
-  color: var(--color-on-secondary, #ffffff);
-}
-
-button.anvil-role-maivn-interrupt-submit:hover,
-.anvil-role-maivn-interrupt-submit button:hover {
-  filter: brightness(1.08);
-  color: var(--color-on-secondary, #ffffff);
-}
-
-/* Notes, view-source, badge */
-.maivn-note {
-  font-size: 0.78rem;
-  color: var(--color-text-tertiary, #5a5e66);
-}
-
-.maivn-source summary {
-  cursor: pointer;
-  padding: 0.35rem 0;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--color-text-secondary, #46474a);
-}
-
-.maivn-source summary:hover {
-  color: var(--color-text, #1a1c1e);
-}
-
-.maivn-source[open] summary {
-  margin-bottom: 0.4rem;
-}
-
-.maivn-powered {
-  align-self: flex-end;
-  font-size: 0.72rem;
-  color: var(--color-text-tertiary, #5a5e66);
-  text-decoration: none;
-  opacity: 0.8;
-}
-
-.maivn-powered:hover {
-  opacity: 1;
-}
-
-/* ----------------------------------------------------------------------------
- * MARK: Docs typography
- * ------------------------------------------------------------------------- */
-
-.maivn-doc {
-  max-width: 46rem;
-}
-
-.maivn-doc h1 {
-  margin: 0.75rem 0 0.5rem;
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--color-text);
-}
-
-.maivn-doc p,
-.maivn-doc li {
-  font-size: 0.97rem;
-  line-height: 1.7;
-  color: var(--color-text-secondary);
-}
-
-.maivn-doc ol {
-  padding-left: 1.3rem;
-}
-
-.maivn-doc li {
-  margin: 0.45rem 0;
-}
-
-.maivn-doc strong {
-  color: var(--color-text);
-}
-
-.maivn-doc code {
-  font-family: var(--font-mono);
-  font-size: 0.85em;
-  background: var(--code-bg);
-  color: var(--code-plain);
-  padding: 0.12em 0.4em;
-  border-radius: var(--radius-sm);
-}
-
-.maivn-doc pre.maivn-code {
-  margin: 0.6rem 0;
-}
-
-.maivn-doc pre.maivn-code code {
-  background: transparent;
-  padding: 0;
+@media (max-width: 360px) {
+  .maivn-ask-header { gap: .4rem; padding-inline: .65rem; }
+  .maivn-ask-mark { display: none; }
 }

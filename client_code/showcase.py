@@ -1,39 +1,88 @@
 # pyright: basic
-"""Shared layout for the showcase example forms (DRY chrome around a panel).
+"""Shared layout for the runnable examples and their source."""
 
-Skulpt-safe (no annotations/typing). The forms render inside the
-standard-page shell; this adds the page head, chat panel, and footer chrome.
-"""
-
-from anvil import HtmlTemplate, open_form
+from anvil.js import window
 
 from .components.MaivnChatPanel import MaivnChatPanel
-from .ui import button
+from .guide import EXAMPLES
+from .highlight import code_block
+from .markdown import escape_html
+from .shell import PageContent
 
-_LIMITS_NOTE = (
-    "Demo limited: capped messages/day and short responses. Install the SDK with "
-    "your own MAIVN_API_KEY to run without limits."
-)
+_EXAMPLE = """
+<div class="maivn-example">
+  <header class="maivn-page-head">
+    <button type="button" class="maivn-back-link"
+      onclick="anvil.call(this, 'nav', 'Home', 'home-examples')">All examples</button>
+    <h1>{title}</h1>
+    <p>{description}</p>
+  </header>
+  <div class="maivn-example-layout">
+    <section class="maivn-example-preview" aria-labelledby="example-preview-title">
+      <header class="maivn-demo-heading">
+        <img src="_/theme/maivn-brain-v2-light.svg" alt="" width="22" height="22">
+        <h2 id="example-preview-title">Try it here</h2>
+        <span class="maivn-simulation">Simulated</span>
+      </header>
+      <div anvil-slot="preview"></div>
+    </section>
+    <section class="maivn-example-source" aria-labelledby="example-source-title">
+      <details class="maivn-source"{expanded}>
+        <summary id="example-source-title">Python source</summary>
+        <p>After setup, add the panel in your form’s <code>__init__</code> after
+          <code>self.init_components()</code>. Keep the API key in a Server Module.</p>
+        {client}
+        {server}
+      </details>
+      <button type="button" class="maivn-action-link"
+        onclick="anvil.call(this, 'nav', 'Docs')">Read the integration guide</button>
+    </section>
+  </div>
+</div>
+"""
 
 
-def build_example(form, agent_key, example, title, description, source):
-    """Populate a shell form with a titled, runnable example + source."""
-    head = (
-        f'<div class="maivn-page-head"><h2>{_escape(title)}</h2><p>{_escape(description)}</p></div>'
+def _client_source(agent_key):
+    return (
+        "from maivn_anvil_connector.components.MaivnChatPanel import (\n"
+        "    MaivnChatPanel,\n"
+        ")\n\n"
+        f'chat = MaivnChatPanel(agent_key="{agent_key}")\n'
+        "self.add_component(chat)"
     )
-    form.add_component(HtmlTemplate(html=head))
-    form.add_component(MaivnChatPanel(agent_key=agent_key, example=example))
-    form.add_component(HtmlTemplate(html=f'<p class="maivn-note">{_LIMITS_NOTE}</p>'))
-    form.add_component(
-        HtmlTemplate(
-            html='<details class="maivn-source"><summary>View source</summary>'
-            f'<pre class="maivn-code"><code>{_escape(source)}</code></pre></details>'
+
+
+def _server_source(server):
+    return EXAMPLES["configure"].strip() + "\n\n" + server.strip()
+
+
+def build_example(form, agent_key, example, title, description, server, prompt):
+    """Populate the page with a runnable panel and the Server Module and Form source."""
+    page = PageContent(
+        html=_EXAMPLE.format(
+            title=escape_html(title),
+            description=escape_html(description),
+            expanded=" open" if getattr(window, "innerWidth", 0) >= 1040 else "",
+            server=code_block(_server_source(server), side="server"),
+            client=code_block(_client_source(agent_key), side="client"),
         )
     )
-    form.add_component(
-        button("<- All examples", lambda **e: open_form("Home"), role="maivn-btn-ghost")
+    panel = MaivnChatPanel(
+        agent_key=agent_key,
+        example=example,
+        demo=True,
+        show_badge=False,
+        empty_title="Send the sample message",
+        empty_message="Edit the text below or send it as written. The reply is simulated.",
     )
-
-
-def _escape(text):
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    panel.set_text(prompt)
+    page.add_component(panel, slot="preview")
+    form.add_component(page)
+    form.mount_assistant(
+        "Example: " + title,
+        (
+            "How do I build this with my own agent?",
+            "Explain the source for this example.",
+            "What should I check before going live?",
+        ),
+    )

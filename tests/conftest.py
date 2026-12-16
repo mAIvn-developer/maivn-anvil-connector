@@ -52,11 +52,13 @@ _register_anvil_package()
 
 
 @pytest.fixture(autouse=True)
-def _reset_anvil_state() -> None:
+def _reset_anvil_state(monkeypatch: pytest.MonkeyPatch) -> None:
     import anvil.secrets
     import anvil.server
     import anvil.tables
+    from maivn_anvil_connector import config
 
     anvil.server.reset()
     anvil.secrets.reset()
     anvil.tables.reset()
+    monkeypatch.setattr(config, "_configured_key", None)

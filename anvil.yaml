@@ -50,19 +50,21 @@ db_schema:
     server: full
     title: maivn_io
 metadata:
-  description: Connect Anvil app backends to mAIvn services for agent orchestration.
+  description: Explore mAIvn agents in Anvil and connect your own workflows.
   title: mAIvn Anvil Connector
+  logo_img: asset:maivn-brain-v2.svg
 name: maivn_anvil_connector
 native_deps:
   head_html: |
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="_/theme/maivn-brain-v2.svg">
+    <link rel="stylesheet" href="_/theme/maivn-v2-tokens.css">
+    <link rel="stylesheet" href="_/theme/maivn-wordmark.css">
+    <script>document.documentElement.setAttribute('data-theme', 'light');</script>
 package_name: maivn_anvil_connector
 startup_form: Startup
 runtime_options:
   client_version: '3'
-  server_spec: null
+  server_spec: {base: python312}
   server_version: python3-full
   version: 2
 services:

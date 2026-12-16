@@ -1,0 +1,15 @@
+is_package: true
+custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - {name: suggestions, type: object, default_value: null, description: List of suggestion strings.}
+events:
+  - name: suggestion
+    description: A suggestion was selected.
+    parameters:
+      - {name: text, description: Selected suggestion text.}
+components: []
+container:
+  type: ColumnPanel
+  properties:
+    role: maivn-promptsuggestions

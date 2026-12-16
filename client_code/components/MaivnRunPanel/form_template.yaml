@@ -1,0 +1,38 @@
+is_package: true
+custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - {name: agent_key, type: string, default_value: '', description: The registered agent or swarm this panel runs.}
+  - {name: title, type: string, default_value: Agent run, description: What this run does, shown in the panel header.}
+  - {name: example, type: string, description: Demo scenario when demo is on.}
+  - {name: demo, type: boolean, default_value: false, description: Use the local demonstration transport.}
+  - {name: show_activity, type: boolean, default_value: true, description: Show the agent's plan and activity while it runs.}
+events:
+  - name: started
+    description: A run started.
+  - name: question
+    description: The agent asked something; the panel shows the answer control.
+    parameters:
+      - {name: spec, description: The question as the server describes it.}
+  - name: finished
+    description: The run finished.
+    parameters:
+      - {name: text, description: The agent's written reply.}
+      - {name: result, description: The typed result, when the agent returned one.}
+      - {name: files, description: Files the agent returned.}
+      - {name: details, description: Duration, token counts and the privacy count.}
+  - name: failed
+    description: The run failed or was stopped.
+    parameters:
+      - {name: message, description: What happened.}
+      - {name: next, description: What to do next.}
+      - {name: code, description: The machine error code, when known.}
+  - name: event
+    description: Every published mAIvn event.
+    parameters:
+      - {name: event, description: MaivnEvent with safe data and source identity.}
+components: []
+container:
+  type: ColumnPanel
+  properties:
+    role: maivn-run

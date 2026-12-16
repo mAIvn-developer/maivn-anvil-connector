@@ -19,6 +19,24 @@ class MaivnEvent:
         self.text = text
         self.result = result
         self.payload = payload
+        self.data = _mapping(payload.get("data"))
+        self.source = _mapping(payload.get("source"))
+        self.sources = payload.get("sources") or ([self.source] if self.source else [])
+        self.event_id = payload.get("id")
+        self.timestamp = payload.get("timestamp")
+        self.source_type = self.source.get("type") or kind
+        self.session_id = self.source.get("session_id")
+        self.actor = self.source.get("actor")
+        self.is_root = self.source.get("is_root", True)
+        self.scope = _mapping(self.data.get("scope"))
+        self.tool = _mapping(self.data.get("tool"))
+        self.assignment = _mapping(self.data.get("assignment"))
+        self.enrichment = _mapping(self.data.get("enrichment"))
+        self.replace_content = self.data.get("replace_content") is True
+
+
+def _mapping(value):
+    return value if isinstance(value, dict) else {}
 
 
 def parse_row(row):

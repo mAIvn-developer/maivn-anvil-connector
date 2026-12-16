@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import itertools
-from collections.abc import Iterator
 from typing import Any
 
 
@@ -15,8 +14,21 @@ class _Row:
     def __setitem__(self, key: str, value: Any) -> None:
         self._data[key] = value
 
+    def update(self, **values: Any) -> None:
+        self._data.update(values)
+
     def delete(self) -> None:
         _Table._deleted.append(self)  # noqa: SLF001
+
+
+class query:
+    @staticmethod
+    def greater_than(value: Any):
+        return lambda actual: actual > value
+
+    @staticmethod
+    def less_than(value: Any):
+        return lambda actual: actual < value
 
 
 class _Table:
@@ -32,12 +44,26 @@ class _Table:
         self._rows.append(row)
         return row
 
-    def search(self, *args: Any, **filters: Any) -> Iterator[_Row]:
+    def get(self, **filters: Any) -> _Row | None:
+        rows = self.search(**filters)
+        if len(rows) > 1:
+            raise ValueError("Multiple matches")
+        return rows[0] if rows else None
+
+    def search(self, *args: Any, **filters: Any) -> list[_Row]:
+        rows = []
         for row in self._rows:
             if row in _Table._deleted:  # noqa: SLF001
                 continue
-            if all(row._data.get(k) == v for k, v in filters.items()):  # noqa: SLF001
-                yield row
+            if all(
+                v(row._data.get(k)) if callable(v) else row._data.get(k) == v
+                for k, v in filters.items()
+            ):
+                rows.append(row)
+        for order in reversed(args):
+            column = order["__order_by__"]
+            rows.sort(key=lambda row, col=column: row[col], reverse=not order["ascending"])
+        return rows
 
 
 class _AppTables:

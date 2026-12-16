@@ -1,0 +1,532 @@
+/* ============================================================
+   mAIvn instrument system — shared token scale
+   The Developer Knowledge Design System Adoption standard defines policy;
+   this file is the executable source for the custom properties every Svelte
+   app (Portal, Studio, Admin, Booth) and the Next.js website draw
+   from. Semantic rule: signal = alive, ignition = acts.
+
+   PROVENANCE: reconciled from apps/maivn-studio/frontend/src/app.css
+   (REFERENCE — the most-developed v2 app, audited against
+   tests/browser/contrast.spec.ts) and
+   apps/maivn-admin/frontend/src/lib/styles/app.css, per the
+   final cross-consumer token comparison. Every core
+   dark-theme value below was already byte-identical between the two
+   apps; two light-theme values had drifted (see the two notes below)
+   and are resolved here in favor of Studio's contrast-audited number.
+
+   WHAT LIVES HERE vs APP-LOCAL: this file is the shared neutral/
+   semantic palette, the motion scale, and the radius/shadow scales —
+   the tokens every register/dossier/badge/empty-state needs
+   regardless of app. Per-app extensions that only one surface uses
+   (Studio's --nav-bg, --spine-glow, --event-*, --color-trace-*, and
+   --color-tool-* domain tokens; Admin's flat --shadow tint and
+   dot-grid canvas texture) stay in that app's own app.css, declared in
+   a plain `:root { ... }` block AFTER importing this file. Typography
+   is not an app extension: the platform uses the shared families and
+   role scale below. Only content inside a Booth-hosted industry app may
+   own a separate, fully bounded visual system; that system may not leak
+   into Booth chrome or shared components. Multiple `:root` blocks merge
+   their custom properties; the app's own block only needs to ADD to this
+   file, not redeclare it. Package exports and source-audit tests enforce the boundary. */
+
+:root {
+  color-scheme: dark;
+
+  /* Base palette (byte-identical across every app that has been
+     audited: Studio and Admin dark themes are pixel-for-pixel this,
+     confirmed in the alignment doc §1.2). */
+  --void: #0b0e14;
+  --console: #121824;
+  --console-2: #0e131d;
+  --hairline: #202a3a;
+  --starlight: #e9eef6;
+  /* Lifted from #8c97ab 2026-08-14. At the old value, secondary text on
+     raised card surfaces measured 4.31:1 and the tinted "open" pill 3.60:1,
+     both under the 4.5:1 floor for text this size. #a3aec1 is the smallest
+     step that clears every measured case in the dark palette; the light
+     palette already passed and is unchanged. */
+  --dim: #a3aec1;
+  --faint: #5a6478;
+  --signal: #5bc9ee;
+  --ignition: #ffb454;
+  --nominal: #7bd8a0;
+
+  /* Alert — a real DL semantic (error/destructive), not decorative.
+     Studio names this --alert; Admin's own app.css still consumes
+     --danger for the same value (kept there as a local compatibility
+     alias — see apps/maivn-admin/frontend/src/lib/styles/app.css —
+     renaming ~24 Admin call sites to --alert directly is deferred to
+     its own follow-up per the alignment doc §7(a) item 2). */
+  --alert: #e05d5d;
+
+  /* Caution — "heads up" semantic for warning states. DISTINCT from
+     ignition: ignition means "acts", one per view; caution never triggers
+     that rule.
+
+     The hexes no longer coincide. Until 2026-08-14 dark caution was
+     #ffb454 — byte-identical to --ignition — so the palette could not
+     express caution at all: a warning surface and the one action control
+     painted the same color, and amber ended up meaning brand, primary
+     action, "auto", enabled-toggle, and warning simultaneously. Caution is
+     now yellow (hue ~50deg vs ignition's ~34deg), 11.7:1 on the dark
+     sheet. The light palette already separated the two (#a35200 ignition
+     vs #7a5200 caution) and is unchanged. */
+  --caution: #ebd155;
+
+  /* Deterministic code syntax roles. These colors identify lexical kinds;
+     they never communicate application state or provide the only semantic
+     cue. The Markdown renderer emits escaped text segments, not HTML. */
+  --syntax-keyword: #c792ea;
+  --syntax-string: #c3e88d;
+  --syntax-comment: var(--dim);
+  --syntax-number: #f7a072;
+  --syntax-function: #82aaff;
+  --syntax-builtin: #ffd166;
+  --syntax-decorator: #ff6b81;
+  --syntax-variable: #89ddff;
+  --syntax-type: #4ec9b0;
+  --syntax-property: #9cdcfe;
+
+  /* AA-passing dark ink for text/icons painted on ignition-filled
+     controls. Constant across themes (ignition itself is the value
+     that changes). Verified programmatically in Studio's
+     tests/browser/contrast.spec.ts:
+       dark:  #14181f on #ffb454 ~= 10.1:1
+       light: #14181f on #d97e06 ~=  5.9:1 */
+  --on-ignition: #14181f;
+
+  /* Ink for text/icons painted on caution-filled surfaces. Unlike
+     --on-ignition this is NOT constant across themes: dark caution is a
+     light yellow and needs dark ink, light caution is a deep amber and
+     needs light ink.
+       dark: #14181f on #ebd155 ~= 11.7:1
+     The light palette overrides this below. */
+  --on-caution: #14181f;
+
+  /* Logo-reserved tint: the wordmark's letterforms other than the
+     ignition "A" and the signal "I" bar, plus the ™ mark beside them.
+     GLACIER IS NOT A UI COLOR — never repurpose it for chrome, text, or
+     state (shared brand contract).
+
+     Promoted from app-local to shared when Wordmark.svelte moved into
+     this package: a shared component cannot depend on a token each
+     consumer declares for itself, or it renders unstyled in any app that
+     happens not to have it (Admin had no --logo-letters at all). Apps
+     that already declare their own identical value in a :root block
+     AFTER importing this file still win by ordinary cascade order, so
+     this addition changes nothing for them. */
+  --logo-letters: #a9c7e4;
+
+  /* The wordmark's "A" — brand-reserved, like --logo-letters, and for the
+     same reason: it must not track a UI token that moves for UI reasons.
+
+     It used to be painted var(--ignition-text), which was byte-identical to
+     --ignition in the dark theme until 2026-08-19. When --ignition-text
+     moved to #ffc67d that day (a hue split made for glyph legibility), the
+     company wordmark silently changed colour in dark mode — nobody chose
+     that, it just fell out of a UI decision.
+
+     So the mark now owns its amber outright: #ffb454 dark, the original
+     brand amber (10.95:1 on --void — far above the 3:1 glyph floor), and
+     #a35200 light, because the original #d97e06 measures only 2.69:1 on the
+     light sheet and genuinely could not stay. Owner ruling, 2026-08-30. */
+  --logo-a: #ffb454;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 160ms;
+  --t-base: 240ms;
+  --t-slow: 420ms;
+
+  /* Signature effects expose intent, never raw paint or timing. Palette
+     roles are duplicated in the light-theme block below so every supported
+     theme owns an explicit mapping. Combined palettes keep ignition/success
+     as the semantic core and reserve signal for bounded energy accents. */
+  --mv-effect-ignition-core: var(--ignition);
+  --mv-effect-ignition-support: var(--ignition-text);
+  --mv-effect-ignition-aura: color-mix(in srgb, var(--ignition) 32%, transparent);
+  --mv-effect-ignition-highlight: color-mix(in srgb, var(--ignition) 72%, var(--starlight));
+  --mv-effect-ignition-foreground: var(--on-ignition);
+  --mv-effect-signal-core: var(--signal);
+  --mv-effect-signal-support: color-mix(in srgb, var(--signal) 64%, var(--starlight));
+  --mv-effect-signal-aura: color-mix(in srgb, var(--signal) 28%, transparent);
+  --mv-effect-signal-highlight: color-mix(in srgb, var(--signal) 70%, var(--starlight));
+  --mv-effect-signal-foreground: var(--on-ignition);
+  --mv-effect-success-core: var(--nominal);
+  --mv-effect-success-support: var(--nominal-text);
+  --mv-effect-success-aura: color-mix(in srgb, var(--nominal) 26%, transparent);
+  --mv-effect-success-highlight: color-mix(in srgb, var(--nominal) 68%, var(--starlight));
+  --mv-effect-success-foreground: var(--on-ignition);
+  --mv-effect-warning-core: var(--caution);
+  --mv-effect-warning-support: var(--caution);
+  --mv-effect-warning-aura: color-mix(in srgb, var(--caution) 22%, transparent);
+  --mv-effect-warning-highlight: color-mix(in srgb, var(--caution) 64%, var(--starlight));
+  --mv-effect-warning-foreground: var(--on-ignition);
+  --mv-effect-alert-core: var(--alert);
+  --mv-effect-alert-support: var(--alert-text);
+  --mv-effect-alert-aura: color-mix(in srgb, var(--alert) 22%, transparent);
+  --mv-effect-alert-highlight: color-mix(in srgb, var(--alert) 64%, var(--starlight));
+  --mv-effect-alert-foreground: var(--starlight);
+  --mv-effect-neutral-core: var(--dim);
+  --mv-effect-neutral-support: var(--faint);
+  --mv-effect-neutral-aura: color-mix(in srgb, var(--dim) 18%, transparent);
+  --mv-effect-neutral-highlight: color-mix(in srgb, var(--dim) 60%, var(--starlight));
+  --mv-effect-neutral-foreground: var(--starlight);
+  --mv-effect-ignition-signal-core: var(--ignition);
+  --mv-effect-ignition-signal-support: var(--signal);
+  --mv-effect-ignition-signal-aura: color-mix(in srgb, var(--signal) 28%, transparent);
+  --mv-effect-ignition-signal-highlight: color-mix(in srgb, var(--signal) 68%, var(--starlight));
+  --mv-effect-ignition-signal-foreground: var(--on-ignition);
+  --mv-effect-signal-success-core: var(--nominal);
+  --mv-effect-signal-success-support: var(--signal);
+  --mv-effect-signal-success-aura: color-mix(in srgb, var(--signal) 24%, transparent);
+  --mv-effect-signal-success-highlight: color-mix(in srgb, var(--nominal) 64%, var(--starlight));
+  --mv-effect-signal-success-foreground: var(--on-ignition);
+
+  --mv-effect-intensity-quiet: 0.34;
+  --mv-effect-intensity-standard: 0.56;
+  --mv-effect-intensity-strong: 0.78;
+  --mv-effect-static-opacity: 0.68;
+  --mv-effect-motion-none: 0ms;
+  --mv-effect-motion-calm: calc(var(--t-slow) * 8);
+  --mv-effect-motion-active: calc(var(--t-slow) * 3);
+  --mv-effect-motion-completion: var(--t-slow);
+  --mv-effect-spread-quiet: var(--s2);
+  --mv-effect-spread-standard: var(--s4);
+  --mv-effect-spread-strong: var(--s6);
+  --mv-effect-trail-quiet: var(--s6);
+  --mv-effect-trail-standard: var(--s8);
+  --mv-effect-trail-strong: calc(var(--s8) + var(--s6));
+  --mv-effect-track-width-thin: 1px;
+  --mv-effect-track-width-standard: 2px;
+  --mv-effect-track-width-strong: 3px;
+  --mv-effect-track-pace-slow: 24;
+  --mv-effect-track-pace-standard: 48;
+  --mv-effect-track-pace-fast: 72;
+  --mv-effect-placement-all: 0;
+  --mv-effect-placement-bottom: 1;
+  --mv-effect-placement-top: 2;
+  --mv-effect-placement-inline-start: 3;
+  --mv-effect-placement-inline-end: 4;
+  --mv-effect-direction-forward: 1;
+  --mv-effect-direction-reverse: -1;
+  --mv-effect-direction-clockwise: 1turn;
+  --mv-effect-direction-counterclockwise: -1turn;
+  --mv-effect-density-compact: var(--s2);
+  --mv-effect-density-standard: var(--s3);
+  --mv-effect-density-spacious: var(--s4);
+
+  /* Type roles. Every platform shell and shared component uses these
+     semantic families instead of choosing a font locally. The only separate
+     typography authority is bounded industry content hosted inside Booth;
+     it never overrides these properties on Booth chrome. */
+  --mv-font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mv-font-telemetry: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  /* Weight ladder. Named once so components stop hard-coding numbers and so
+     the two historical spellings of "semibold" resolve to one value. Both
+     names were previously referenced but never defined, which made every
+     `font-weight: var(--weight-semibold)` declaration invalid and silently
+     inherited. */
+  --type-weight-regular: 400;
+  --type-weight-medium: 500;
+  --type-weight-semibold: 600;
+  --type-weight-bold: 700;
+  --weight-semibold: var(--type-weight-semibold);
+
+  /* Size ladder, smallest to largest: micro, caption, label, body-sm,
+     telemetry, body, heading, title, display. `heading`, `display`, `caption`,
+     and `body-sm` were referenced across data/graph/feedback but never defined
+     here, so those declarations were invalid at computed-value time and the
+     elements inherited their parent's size instead. That is why panel
+     headings and display figures had no scale of their own. */
+  /* Micro is the one step below the 11px floor, and it exists because the
+     floor was being ignored rather than respected: the apps had accumulated
+     twenty-odd hand-rolled sizes between 9.28px and 11.5px, which is drift,
+     not intent. One named step replaces all of them.
+
+     This does NOT reopen the decision recorded on --type-label below. That
+     token was moved 10px -> 11px because it was carrying the BULK of shared
+     component text, which put most of the interface under the practical
+     legibility floor. Micro is bounded so it can never do that job:
+
+       Micro is for dense NON-INTERACTIVE readouts only - units, counts,
+       timestamps, keycaps, chart tick labels, telemetry strips. Never body
+       text, never the only accessible label on an interactive control, never
+       error or empty-state text.
+
+     Anything failing that test belongs at caption (11px). The interactive
+     clause is load-bearing and deliberately worded: a keycap rendered INSIDE
+     a labelled button is fine, because the button carries its own accessible
+     name; the same keycap as the control's only name is not. */
+  --type-micro-size: 10px;
+  --type-micro-weight: 500;
+  --type-micro-leading: 1.25;
+  --type-micro-tracking: 0.02em;
+  --type-caption-size: 11px;
+  --type-caption-weight: 400;
+  --type-caption-leading: 1.3;
+  --type-body-sm-size: 12px;
+  --type-body-sm-weight: 400;
+  --type-body-sm-leading: 1.35;
+  --type-body-size: 13px;
+  --type-body-weight: 400;
+  --type-body-leading: 1.35;
+  /* Label is the tracked micro-label role. It sat at 10px while carrying the
+     bulk of shared-component text, which put most of the interface below the
+     practical legibility floor; 11px is the floor without disturbing the
+     four-pixel rhythm around it. */
+  --type-label-size: 11px;
+  --type-label-weight: 650;
+  --type-label-leading: 1.2;
+  --type-label-tracking: 0.12em;
+  --type-heading-size: 15px;
+  --type-heading-weight: 650;
+  --type-heading-leading: 1.25;
+  --type-heading-tracking: -0.01em;
+  --type-title-size: 18px;
+  --type-title-weight: 650;
+  --type-title-leading: 1.15;
+  --type-title-tracking: -0.02em;
+  --type-display-size: 24px;
+  --type-display-weight: 650;
+  --type-display-leading: 1.1;
+  --type-display-tracking: -0.025em;
+  --type-telemetry-size: 12px;
+  --type-telemetry-weight: 500;
+  --type-telemetry-leading: 1.4;
+  --type-telemetry-tracking: 0.01em;
+
+  /* Icon and interaction geometry. Icon sizes remain on the four-pixel
+     rhythm; stroke is an optical property rather than layout spacing. */
+  --icon-size-sm: 16px;
+  --icon-size-md: 20px;
+  --icon-size-lg: 24px;
+  --icon-stroke: 1.75;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-color: var(--signal);
+  --target-min: 24px;
+  --target-touch: 44px;
+
+  /* Radius scale. sm/md/lg were already shared byte-identically
+     between Studio and Admin; xl/2xl/full are Studio-only additions
+     folded in here so every consumer (including Admin's new shell
+     corner geometry) draws from one scale instead of Admin growing a
+     second, smaller one. Pure addition — nothing before this reused
+     these three names. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* Chrome geometry. The chrome is deliberately a different material from the
+     sheets it frames - it already owns its own ground, rule and ink tokens for
+     that reason - and its corner geometry follows the same split. These two
+     values are an owner decision from 2026-07-25, not drift to be tidied onto
+     the sheet scale.
+
+     They are named rather than literal because the design hook reports any
+     off-scale radius as drift, so the vocabulary has to exist for the chrome
+     to stop looking like a defect. Conforming them instead would cost the
+     distinction they carry: --chrome-radius-chip is squarer than
+     --chrome-radius-control precisely so a passive status readout does not
+     read as pressable next to the buttons flanking it. Folding both onto
+     --radius-sm (6px) makes the chip 50% rounder and erases that difference.
+
+     Only chrome-plane surfaces take these. A card, menu or dialog that merely
+     sits inside the chrome bar still follows the sheet scale - the session
+     menu is the standing example. */
+  --chrome-radius-control: 7px;
+  --chrome-radius-chip: 4px;
+
+  /* Shadow scale, tinted to --void (not black) so it reads correctly
+     on both the dark canvas and the light canvas. Already
+     byte-identical between Studio and Admin. This is deliberately NOT
+     a replacement for Admin's own flat `--shadow` tint (see
+     admin-studio-design-alignment.md §7(a) item 5) — that stays
+     Admin-local, it composes a different visual (a single ambient
+     drop-shadow color) from a different scale (three named
+     elevations). */
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--void) 45%, transparent);
+  --shadow-md:
+    0 4px 6px -1px color-mix(in srgb, var(--void) 50%, transparent),
+    0 2px 4px -1px color-mix(in srgb, var(--void) 38%, transparent);
+  --shadow-lg:
+    0 10px 15px -3px color-mix(in srgb, var(--void) 55%, transparent),
+    0 4px 6px -2px color-mix(in srgb, var(--void) 45%, transparent);
+
+  /* ---- CALL-TYPE IDENTITY ------------------------------------------------
+     One hue per kind of step in a run, so a trace reads at a glance. These
+     encode IDENTITY, not status — a MODEL step is a model step whether it
+     succeeded or failed, so these never change with state.
+
+     Replaces five hardcoded hex values that had been copy-pasted into
+     Portal's execution cards. Two of those (#d6b6ff FUNC and #d8b5ff MCP)
+     differed by two hex digits and read as the same category on screen, and
+     the light theme had no values at all.
+
+     Tuned to EQUAL contrast within each theme (~6.6:1 dark, ~5.6:1 light) so
+     no one badge dominates the list. Left untuned the lime measured almost
+     twice the violet beside it and pulled the eye for no reason.
+
+     Owner-approved 2026-07-25 after two rejected drafts: the first reused
+     signal-blue, nominal-green and ignition-amber (colours that already mean
+     live / success / action); the second stayed clear of those but put all
+     five in one violet arc, which made them hard to tell apart. This set
+     trades a little semantic distance for real distinguishability — the
+     explicit ruling was that identifying the kind of step matters more.
+
+     Residual risk, recorded rather than hidden: --call-type-mcp (lime) and
+     --call-type-resp (teal) are the closest to --nominal's green. If a green
+     badge is ever misread as "succeeded", start here. */
+  --call-type-func: #9ba9f1; /* periwinkle */
+  --call-type-model: #cf96f0; /* violet */
+  --call-type-agent: #ee8bcd; /* magenta */
+  --call-type-mcp: #61c21c; /* lime */
+  --call-type-resp: #1cc2a6; /* teal */
+}
+
+/* Explicit dark island for presentations, previews, and embedded canvases
+   that must remain dark inside a light application shell. Consumers apply
+   this class to the island root instead of copying the palette locally. */
+.mv-theme-lock--dark {
+  color-scheme: dark;
+  /* Raised controls inside a dark presentation must not inherit light surfaces. */
+  --sheet-raised: #121824;
+  --void: #0b0e14;
+  --console: #121824;
+  --console-2: #0e131d;
+  --hairline: #202a3a;
+  --starlight: #e9eef6;
+  /* Lifted from #8c97ab 2026-08-14. At the old value, secondary text on
+     raised card surfaces measured 4.31:1 and the tinted "open" pill 3.60:1,
+     both under the 4.5:1 floor for text this size. #a3aec1 is the smallest
+     step that clears every measured case in the dark palette; the light
+     palette already passed and is unchanged. */
+  --dim: #a3aec1;
+  --faint: #5a6478;
+  --signal: #5bc9ee;
+  --ignition: #ffb454;
+  --nominal: #7bd8a0;
+  --alert: #e05d5d;
+  --caution: #ebd155;
+  --on-ignition: #14181f;
+  --on-caution: #14181f;
+  --logo-letters: #a9c7e4;
+  --logo-a: #ffb454;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --void: #eef2f7;
+  --console: #ffffff;
+  --console-2: #f7fafd;
+  --hairline: #d7dfea;
+  --starlight: #17202e;
+  --dim: #57647c;
+
+  /* DIVERGENCE RESOLVED IN FAVOR OF STUDIO (#1): Admin's own app.css
+     had --faint: #6c7890 (unaudited); Studio's is #8b97ac
+     (contrast-audited, apps/maivn-studio/frontend/src/app.css:108).
+     Studio's value wins per the owner's explicit instruction to
+     resolve divergence toward the audited number. */
+  --faint: #8b97ac;
+
+  --signal: #0e8dbc;
+  --ignition: #d97e06;
+
+  --mv-effect-ignition-core: var(--ignition);
+  --mv-effect-ignition-support: var(--ignition-text);
+  --mv-effect-ignition-aura: color-mix(in srgb, var(--ignition) 24%, transparent);
+  --mv-effect-ignition-highlight: color-mix(in srgb, var(--ignition) 76%, var(--starlight));
+  --mv-effect-ignition-foreground: var(--on-ignition);
+  --mv-effect-signal-core: var(--signal);
+  --mv-effect-signal-support: color-mix(in srgb, var(--signal) 76%, var(--starlight));
+  --mv-effect-signal-aura: color-mix(in srgb, var(--signal) 20%, transparent);
+  --mv-effect-signal-highlight: color-mix(in srgb, var(--signal) 74%, var(--starlight));
+  --mv-effect-signal-foreground: var(--on-ignition);
+  --mv-effect-success-core: var(--nominal);
+  --mv-effect-success-support: var(--nominal-text);
+  --mv-effect-success-aura: color-mix(in srgb, var(--nominal) 20%, transparent);
+  --mv-effect-success-highlight: color-mix(in srgb, var(--nominal) 72%, var(--starlight));
+  --mv-effect-success-foreground: var(--on-ignition);
+  --mv-effect-warning-core: var(--caution);
+  --mv-effect-warning-support: var(--caution);
+  --mv-effect-warning-aura: color-mix(in srgb, var(--caution) 18%, transparent);
+  --mv-effect-warning-highlight: color-mix(in srgb, var(--caution) 70%, var(--starlight));
+  --mv-effect-warning-foreground: var(--on-ignition);
+  --mv-effect-alert-core: var(--alert);
+  --mv-effect-alert-support: var(--alert-text);
+  --mv-effect-alert-aura: color-mix(in srgb, var(--alert) 18%, transparent);
+  --mv-effect-alert-highlight: color-mix(in srgb, var(--alert) 70%, var(--starlight));
+  --mv-effect-alert-foreground: var(--starlight);
+  --mv-effect-neutral-core: var(--dim);
+  --mv-effect-neutral-support: var(--faint);
+  --mv-effect-neutral-aura: color-mix(in srgb, var(--dim) 14%, transparent);
+  --mv-effect-neutral-highlight: color-mix(in srgb, var(--dim) 66%, var(--starlight));
+  --mv-effect-neutral-foreground: var(--starlight);
+  --mv-effect-ignition-signal-core: var(--ignition);
+  --mv-effect-ignition-signal-support: var(--signal);
+  --mv-effect-ignition-signal-aura: color-mix(in srgb, var(--signal) 20%, transparent);
+  --mv-effect-ignition-signal-highlight: color-mix(in srgb, var(--signal) 72%, var(--starlight));
+  --mv-effect-ignition-signal-foreground: var(--on-ignition);
+  --mv-effect-signal-success-core: var(--nominal);
+  --mv-effect-signal-success-support: var(--signal);
+  --mv-effect-signal-success-aura: color-mix(in srgb, var(--signal) 18%, transparent);
+  --mv-effect-signal-success-highlight: color-mix(in srgb, var(--nominal) 70%, var(--starlight));
+  --mv-effect-signal-success-foreground: var(--on-ignition);
+
+  /* DIVERGENCE RESOLVED IN FAVOR OF STUDIO (#2): Admin's own
+     `--nominal` had drifted to #1f8a50 — notably, Admin's own
+     `--positive` alias (see app.css) already carried the CORRECT
+     #1f9d5b, so this was an internal Admin inconsistency between two
+     names for the same concept, not just an Admin-vs-Studio gap.
+     Studio's contrast-audited #1f9d5b (apps/maivn-studio/frontend/
+     src/app.css:111) is canonical here. */
+  --nominal: #1f9d5b;
+
+  --alert: #c03434;
+
+  /* Deep glacier — the light-theme counterpart of the logo-reserved tint
+     above (the shared brand contract names both). */
+  --logo-letters: #4a6b8c;
+
+  /* The wordmark "A" on the light sheet. The original brand amber (#d97e06)
+     measures 2.69:1 here — under the 3:1 floor even for a non-text glyph —
+     so light keeps the darkened amber while dark restores #ffb454. This is
+     the one place the mark's two themes legitimately diverge. */
+  --logo-a: #a35200;
+
+  /* Darkened from #d97e06 (Studio peer-review finding, app.css:116-123):
+     the ignition-shared hex only cleared 2.7-3.0:1 as small text on
+     --void/--console — fails AA normal-text (4.5:1). #a35200 clears
+     both: ~4.96:1 on --void, ~5.57:1 on --console. */
+  --caution: #a35200;
+
+  /* Light caution is a deep amber, so ink painted on it must be light,
+     inverting the dark palette's dark ink. #ffffff on #a35200 ~= 5.6:1. */
+  --on-caution: #ffffff;
+
+  --syntax-keyword: #6f42c1;
+  --syntax-string: #27682f;
+  --syntax-comment: var(--dim);
+  --syntax-number: #9a3d16;
+  --syntax-function: #3158ad;
+  --syntax-builtin: #765500;
+  --syntax-decorator: #a62d4a;
+  --syntax-variable: #006b78;
+  --syntax-type: #1a6e83;
+  --syntax-property: #1f4fb3;
+
+  /* Call-type identity, light theme. Same five hues, taken deep instead of
+     light so they clear 4.5:1 on the light sheet — measured ~5.6:1 on
+     --sheet-surface and ~6.0:1 on a white card. The dark theme's tints would
+     be invisible here; these are a real variant, not a tint flip. */
+  --call-type-func: #3753df; /* periwinkle */
+  --call-type-model: #9523d7; /* violet */
+  --call-type-agent: #b61e83; /* magenta */
+  --call-type-mcp: #397012; /* lime */
+  --call-type-resp: #127060; /* teal */
+}

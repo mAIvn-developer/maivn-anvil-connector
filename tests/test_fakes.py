@@ -6,7 +6,7 @@ import anvil.tables as tables
 
 
 def test_fake_secret_roundtrip() -> None:
-    anvil.secrets._set("MAIVN_API_KEY", "sk-test")  # type: ignore[attr-defined]
+    anvil.secrets._set("MAIVN_API_KEY", "sk-test")
     assert anvil.secrets.get_secret("MAIVN_API_KEY") == "sk-test"
 
 
@@ -15,7 +15,7 @@ def test_fake_callable_registers() -> None:
     def ping() -> str:
         return "pong"
 
-    assert anvil.server._registry["ping"]() == "pong"  # type: ignore[attr-defined]
+    assert anvil.server._registry["ping"]() == "pong"
 
 
 def test_fake_table_add_and_search() -> None:

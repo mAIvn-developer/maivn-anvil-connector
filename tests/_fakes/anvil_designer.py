@@ -21,11 +21,12 @@ from types import ModuleType
 from typing import Any
 
 import anvil
+import yaml
 
 _SUFFIX = "._anvil_designer"
 
 
-def _container_spec(form_dir: Path) -> tuple[type[Any], dict[str, Any]]:
+def _container_spec(form_dir: Path) -> tuple[type[Any], dict[str, Any], set[str]]:
     """Read the container type and its default properties from form_template.yaml."""
     template_path = form_dir / "form_template.yaml"
     text = template_path.read_text(encoding="utf-8")
@@ -36,13 +37,20 @@ def _container_spec(form_dir: Path) -> tuple[type[Any], dict[str, Any]]:
     container: type[Any] = getattr(anvil, type_match.group(1))
     role_match = re.search(r"^\s+role:\s*([\w-]+)\s*$", text, re.MULTILINE)
     defaults: dict[str, Any] = {"role": role_match.group(1)} if role_match else {}
-    return container, defaults
+    metadata = yaml.safe_load(text)
+    custom_names = {prop["name"] for prop in metadata.get("properties", [])}
+    return container, defaults, custom_names
 
 
-def _make_template(name: str, container: type[Any], defaults: dict[str, Any]) -> type[Any]:
+def _make_template(
+    name: str, container: type[Any], defaults: dict[str, Any], custom_names: set[str]
+) -> type[Any]:
     def init_components(self: Any, **properties: Any) -> None:
-        merged = {**defaults, **properties}
-        container.__init__(self, **merged)
+        custom = {key: value for key, value in properties.items() if key in custom_names}
+        native = {key: value for key, value in properties.items() if key not in custom_names}
+        container.__init__(self, **{**defaults, **native})
+        for key, value in custom.items():
+            setattr(self, key, value)
 
     return type(name, (container,), {"init_components": init_components})
 
@@ -71,8 +79,12 @@ class AnvilDesignerFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         parent = sys.modules[parent_name]
         form_dir = Path(next(iter(parent.__path__)))
         form_name = parent_name.rsplit(".", 1)[-1]
-        container, defaults = _container_spec(form_dir)
-        setattr(module, f"{form_name}Template", _make_template(form_name, container, defaults))
+        container, defaults, custom_names = _container_spec(form_dir)
+        setattr(
+            module,
+            f"{form_name}Template",
+            _make_template(form_name, container, defaults, custom_names),
+        )
 
 
 def install() -> None:

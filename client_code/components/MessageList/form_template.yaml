@@ -1,5 +1,16 @@
 is_package: true
 custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - {name: empty_title, type: string, default_value: '', description: Title shown in an empty transcript.}
+  - {name: empty_message, type: string, default_value: Your conversation will appear here., description: Message shown in an empty transcript.}
+events:
+  - name: action
+    description: 'A message button was used: retry, reuse (with text) or download (with file). Use this or x-action, not both.'
+    parameters:
+      - {name: action, description: retry, reuse or download.}
+      - {name: text, description: The message to edit and send again (reuse).}
+      - {name: file, description: The returned file to download (download).}
 components: []
 container:
   type: HtmlTemplate

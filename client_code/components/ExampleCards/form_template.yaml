@@ -1,5 +1,13 @@
 is_package: true
 custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - {name: open_examples, type: boolean, default_value: true, description: Open the example after selection.}
+events:
+  - name: select
+    description: The user chose a built-in example.
+    parameters:
+      - {name: example, description: Selected example key.}
 components: []
 container:
   type: HtmlTemplate

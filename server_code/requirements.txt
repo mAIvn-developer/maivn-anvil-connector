@@ -1,0 +1,8 @@
+# Hosted showcase: Python 3.12. Reusable connector core supports Python 3.11+.
+maivn==3.3.0
+maivn-tools==3.1.0
+plotly
+numpy
+pandas
+requests
+pytest

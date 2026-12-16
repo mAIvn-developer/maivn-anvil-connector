@@ -52,9 +52,14 @@ class Component:
         **layout: Any,
     ) -> None: ...
 
-    def set_event_handler(self, event_name: str, handler: Callable[..., Any]) -> None: ...
+    def set_event_handler(self, event_name: str, handler: Callable[..., Any]) -> None:
+        # Like Anvil, one handler per event, called synchronously by raise_event.
+        self.__dict__.setdefault("_fake_handlers", {})[event_name] = handler
 
-    def raise_event(self, event_name: str, **event_args: Any) -> None: ...
+    def raise_event(self, event_name: str, **event_args: Any) -> None:
+        handler = self.__dict__.get("_fake_handlers", {}).get(event_name)
+        if handler is not None:
+            handler(**event_args)
 
     def clear(self) -> None: ...
 
@@ -88,10 +93,25 @@ class Label(Component):
 
 class Button(Component):
     text: str
+    align: str
+    icon: str
+    icon_align: str
 
-    def __init__(self, *, text: str = "", role: str | None = None, **properties: Any) -> None:
+    def __init__(
+        self,
+        *,
+        text: str = "",
+        role: str | None = None,
+        align: str = "center",
+        icon: str = "",
+        icon_align: str = "left",
+        **properties: Any,
+    ) -> None:
         super().__init__(role=role, **properties)
         self.text = text
+        self.align = align
+        self.icon = icon
+        self.icon_align = icon_align
 
 
 class TextBox(Component):
@@ -116,6 +136,9 @@ class TextArea(Component):
 
 class FileLoader(Component):
     files: list[Any]
+    text: str
+    icon: str
+    icon_align: str
 
     def __init__(
         self, *, multiple: bool = False, role: str | None = None, **properties: Any
@@ -153,3 +176,32 @@ class HtmlTemplate(Component):
 
 
 def open_form(form: str | Component, *args: Any, **kwargs: Any) -> Component: ...
+
+
+class RadioButton(Component):
+    text: str
+    selected: bool
+
+    def __init__(
+        self,
+        *,
+        text: str = "",
+        group_name: str = "",
+        role: str | None = None,
+        **properties: Any,
+    ) -> None:
+        super().__init__(role=role, **properties)
+        self.text = text
+        self.group_name = group_name
+        self.selected = False
+
+
+class BlobMedia:
+    def __init__(self, content_type: str = "", content: bytes = b"", name: str = "") -> None:
+        self.content_type = content_type
+        self.name = name
+        self.length = len(content)
+        self._content = content
+
+    def get_bytes(self) -> bytes:
+        return self._content

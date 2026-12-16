@@ -18,22 +18,46 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {python: "3.11", sdk: "3.3.0"}
+          - {python: "3.12", sdk: "3.3.0"}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
 
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
 
-      - name: Sync environment
-        run: uv sync --frozen
+      - name: Install the public SDK as a standalone Anvil host would
+        run: |
+          uv venv --python "${{ matrix.python }}"
+          uv pip install --no-sources --group dev . "maivn==${{ matrix.sdk }}"
 
       - name: Ruff
-        run: uv run --no-sync ruff check .
+        run: |
+          .venv/bin/ruff check .
+          .venv/bin/ruff format --check .
+
+      - name: Type check
+        run: .venv/bin/basedpyright --pythonversion "${{ matrix.python }}"
+
+      # CLI 0.8.1 was validated on Node 22; its dependencies require Node >=20.
+      - uses: actions/setup-node@v4
+        if: matrix.python == '3.12'
+        with:
+          node-version: '22'
+
+      - name: Validate Anvil app files
+        if: matrix.python == '3.12'
+        run: |
+          npm install --global @anvil-works/anvil-cli@0.8.1
+          anvil validate .
 
       - name: Pytest
-        run: uv run --no-sync pytest
+        run: .venv/bin/python -m pytest

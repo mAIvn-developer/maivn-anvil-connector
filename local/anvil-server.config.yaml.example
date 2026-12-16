@@ -3,8 +3,10 @@
 #
 # Replace <YOUR_DEPENDENCY_APP_ID> with the opaque app_id from the consuming
 # app's anvil.yaml dependencies section.
+# Keep the connector beside the consuming app, in a directory named
+# maivn_anvil_connector. The App Server requires a valid Python package name.
 #
 # See: https://github.com/anvil-works/anvil-runtime/blob/master/doc/dependencies.md
 
 dep-id:
-  "<YOUR_DEPENDENCY_APP_ID>": "maivn-anvil-connector"
+  "<YOUR_DEPENDENCY_APP_ID>": "maivn_anvil_connector"

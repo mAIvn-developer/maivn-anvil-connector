@@ -6,60 +6,110 @@ swarms, structured output) lives at developer.maivn.io/docs and is linked, not
 duplicated here. Skulpt-safe (no annotations/typing).
 """
 
-from anvil import FlowPanel, HtmlTemplate, open_form
-
-from ..shell import PageShell
-from ..ui import button
+from ..guide import render_guide
+from ..shell import PageContent, PageShell
 from ._anvil_designer import DocsTemplate
 
-_GUIDE = """
-<div class="maivn-doc">
-  <h1>Use mAIvn in your Anvil app</h1>
-  <ol>
-    <li><strong>Prerequisite:</strong> a paid Anvil plan (background tasks) with a
-      Python 3.10+ server environment.</li>
-    <li><strong>Install the SDK</strong> in your server packages: <code>maivn</code>.</li>
-    <li><strong>Add this app as a dependency</strong> in your app's Dependencies.</li>
-    <li><strong>Set the secret</strong> <code>MAIVN_API_KEY</code> (Anvil &rarr; Secrets).</li>
-    <li><strong>Register your agent</strong> at server-module import time:
-      <pre class="maivn-code"><code>from maivn import Agent
-from maivn_anvil_connector import registry
-
-agent = Agent(name="support", api_key=resolve_api_key(), system_prompt="...")
-registry.register_agent("support", agent)</code></pre>
-    </li>
-    <li><strong>Drop in the UI</strong> on a client form:
-      <pre class="maivn-code"><code>
-from maivn_anvil_connector.components.MaivnChatPanel import MaivnChatPanel
-self.add_component(MaivnChatPanel(agent_key="support"))</code></pre>
-    </li>
-  </ol>
-  <p><strong>Security:</strong> events stream through a frontend-safe boundary, so
-  injected <code>private_data</code> and PII are never persisted or sent to the
-  browser. Your <code>@depends_on_private_data</code> tools work unchanged.</p>
-</div>
-""".strip()
+# The closing actions live inside the article so they line up with the text
+# they follow, not with the sidebar beside it.
+_NEXT = (
+    '<section class="maivn-guide-next" aria-labelledby="guide-next-title">'
+    '<h2 id="guide-next-title">Keep building</h2>'
+    "<p>Ask a question about your own app, or go deeper in the SDK reference.</p>"
+    '<div class="maivn-home-actions">'
+    "<button class=\"maivn-action-primary\" onclick=\"anvil.call(this, 'nav', 'AskDocs')\">"
+    "Ask mAIvn</button>"
+    '<a href="https://developer.maivn.io/docs" target="_blank" rel="noopener noreferrer">'
+    "Full SDK reference</a>"
+    "<button class=\"maivn-action-link\" onclick=\"anvil.call(this, 'nav', 'Home')\">"
+    "Back to home</button></div></section>"
+)
+_GUIDE = render_guide().replace("</article></div>", _NEXT + "</article></div>")
 
 
 class Docs(DocsTemplate, PageShell):
-    def __init__(self, **properties):
+    def __init__(self, anchor=None, **properties):
         self.init_components(**properties)
-        self.add_component(HtmlTemplate(html=_GUIDE))
-        row = FlowPanel()
-        row.add_component(
-            button("<- Back to home", lambda **e: open_form("Home"), role="maivn-btn-ghost")
+        self.scroll_on_show(anchor)
+        self.add_component(PageContent(html=_GUIDE))
+        self.mount_assistant(
+            "Integration guide",
+            (
+                "Explain the section I am reading.",
+                "Show me a minimal working example for this.",
+                "What usually goes wrong here?",
+            ),
+            context=_section_in_view,
         )
-        row.add_component(
-            button(
-                "Full SDK reference ->",
-                lambda **e: _open_url("https://developer.maivn.io/docs"),
-                role="maivn-btn-secondary",
-            )
+        _follow_sections()
+
+
+def _current_section():
+    from anvil.js import window
+
+    current = None
+    article = window.document.querySelector(".maivn-scroll")
+    toggle = window.document.querySelector(".maivn-guide-toggle")
+    top = article.getBoundingClientRect().top if article is not None else 0
+    if toggle is not None:
+        top += toggle.getBoundingClientRect().height
+    for section in window.document.querySelectorAll(".maivn-doc section"):
+        if section.getBoundingClientRect().top > top + 80:
+            break
+        current = section
+    return current
+
+
+def _section_in_view():
+    """The guide section at the top of the page, as "Integration guide › <title>"."""
+    current = _current_section()
+    heading = current.querySelector("h2") if current is not None else None
+    title = heading.textContent.strip() if heading is not None else ""
+    return "Integration guide › " + title if title else "Integration guide"
+
+
+_following = {"on": False}
+
+
+def _follow_sections():
+    """Mark the sidebar link for the section being read, and keep it in view."""
+    if _following["on"]:
+        _mark_current()
+        return
+    _following["on"] = True
+    try:
+        from anvil.js import window
+
+        # The page scrolls inside its own column, so listen in the capture phase.
+        window.addEventListener(
+            "scroll", lambda *args: _mark_current(), {"passive": True, "capture": True}
         )
-        self.add_component(row)
+    except Exception:
+        pass  # Outside a browser (tests) there is nothing to follow.
+    _mark_current()
 
 
-def _open_url(url):
-    from anvil.js.window import open as _open
+def _mark_current():
+    from anvil.js import window
 
-    _open(url, "_blank")
+    nav = window.document.querySelector(".maivn-guide-nav")
+    if nav is None:
+        return  # Another page is open.
+    current = _current_section()
+    target = "#" + current.id if current is not None else ""
+    for link in nav.querySelectorAll("a"):
+        if link.getAttribute("href") != target:
+            link.removeAttribute("aria-current")
+            continue
+        if link.getAttribute("aria-current") == "location":
+            continue
+        link.setAttribute("aria-current", "location")
+        group = link.closest("details")
+        if group is not None:
+            group.open = True
+        sidebar = nav
+        if sidebar is not None:
+            box, row = sidebar.getBoundingClientRect(), link.getBoundingClientRect()
+            # Scroll the topic list only, never the page.
+            if row.top < box.top + 48 or row.bottom > box.bottom - 16:
+                sidebar.scrollTop += row.top - box.top - box.height / 3

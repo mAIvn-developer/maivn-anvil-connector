@@ -1,0 +1,13 @@
+is_package: true
+custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - {name: status, type: object, default_value: null, description: Result of MaivnClient.status().}
+events:
+  - name: refresh
+    description: User requested an updated status. The host fetches and assigns the result.
+components: []
+container:
+  type: ColumnPanel
+  properties:
+    role: maivn-setupstatus

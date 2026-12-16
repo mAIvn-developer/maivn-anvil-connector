@@ -1,0 +1,10 @@
+is_package: true
+custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - {name: result, type: object, default_value: null, description: Structured final result data.}
+components: []
+container:
+  type: HtmlTemplate
+  properties:
+    role: maivn-structuredresult

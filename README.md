@@ -1,218 +1,76 @@
-# mAIvn Anvil Connector
+# mAIvn for Anvil
 
-Public Anvil dependency app that helps Anvil developers connect app backends to
-mAIvn services from client and server code.
+Add a streaming chat panel to an Anvil form, ask users for approval during a run, or use a run panel for structured results. The example chats are simulations. A connected agent or the live documentation assistant can incur usage charges.
 
-This repository is both:
+## Connect your first agent
 
-- an **Anvil app** (Git clone target for the Anvil Editor and App Server), and
-- a **git submodule** inside the [maivn-apps](https://github.com/mAIvn-developer/maivn-apps)
-  monorepo for local development and CI.
+1. On the Anvil Start Page choose **Clone from GitHub** and enter `https://github.com/mAIvn-developer/maivn-anvil-connector.git`. Check that the copy contains `server_code/gateway.py` and `client_code/guide.py`. If either is missing, use a matching release or a dependency token from the publisher.
+2. In the app that will use the connector, select the copy under **Settings → Dependencies → My Apps**. For a token, use **Third Party** instead. Anvil imports the dependency as `maivn_anvil_connector`. Installing the connector wheel alone only supplies package metadata.
+3. In that same app, use Python 3.11 or newer on the server (Python 3.12 for the hosted showcase), install `maivn==3.3.0`, and enable background tasks. Check your plan’s task time limit. Enable Users, Secrets and Data Tables.
+4. Store your key in the app secret `MAIVN_API_KEY`. Add a Boolean column named `can_use_agents` to Users. Only a trusted server or administrator should enable that flag. Use your own sign-in flow.
+5. Create both tables below with **no client access** and **full server access**. The complete schema is in [anvil.yaml](anvil.yaml).
 
-## Anvil layout
+| Table | Text columns | Other columns |
+| --- | --- | --- |
+| `maivn_events` | `session_id`, `kind` | `seq` (number), `payload` (simple object), `created` (date/time) |
+| `maivn_io` | `session_id`, `interrupt_id`, `prompt`, `input_type`, `response`, `status` | `choices` (simple object), `is_private` (Boolean) |
 
-The repo follows the standard [Anvil app structure](https://anvil.works/docs/workflows/app-architecture/python-directory-structure):
+### Server Module
 
-```
-maivn-anvil-connector/
-├── __init__.py          # merges server_code/ and client_code/ onto the package path
-├── anvil.yaml           # package_name: maivn_anvil_connector
-├── client_code/         # client-side modules and components
-├── server_code/         # server modules (@anvil.server.callable, etc.)
-└── theme/               # minimal theme stubs required by Anvil
-```
-
-Import from consuming Anvil apps (after adding this app as a dependency):
+Run this when the server module loads. Keep the key on the server. Supply an authorization callback for every agent or swarm reachable from the browser.
 
 ```python
-from maivn_anvil_connector import version
-```
+import anvil.secrets
+import anvil.users
+from maivn_anvil_connector import config, gateway
 
-## Using the connector
+config.configure(api_key=anvil.secrets.get_secret("MAIVN_API_KEY"))
 
-The connector wires your own `maivn.Agent` / `Swarm` (running in your Anvil
-server via the SDK) to a streaming chat UI, using **only Anvil-native
-infrastructure** (background task + Data Tables + an adaptive client poll). No
-browser-to-mAIvn connection and no mAIvn platform changes.
 
-### Prerequisites
+def can_use_agents():
+    user = anvil.users.get_user()
+    return user is not None and user["can_use_agents"] is True
 
-- A **paid Anvil plan** — the connector runs each turn in an
-  `@anvil.server.background_task`, which requires background tasks.
-- The **`maivn` SDK** installed in your app's server packages.
-- This app added as a **dependency** in your app's Dependencies.
-- Your consuming app must use Anvil's **Python 3.10** server environment
-  (the default; see
-  [Python versions and packages](https://anvil.works/docs/server/python-versions/packages)).
 
-### Anvil server runtime
-
-Anvil's hosted server uses **Python 3.10** by default, but the **downlink worker**
-evaluates every annotation at import time and does not tolerate modern typing
-syntax. The connector's `server_code/` modules are therefore **annotation-free**
-(the same policy as `client_code/` for Skulpt):
-
-| Constraint | Why |
-| --- | --- |
-| No type annotations in `server_code/` | Downlink import fails on `list[str]`, `dict[str, Any]`, `str \| None`, subscripted `Callable`, etc. |
-| No `from __future__ import annotations` in server modules | Anvil prepends a line to every server module, which breaks future imports. |
-| Import `maivn` only after `_py310_compat` (or import the connector package first) | The SDK expects `datetime.UTC` and `typing.Self` (3.11+); the connector backports them in `_py310_compat.py`. |
-| Client modules stay annotation-free | The browser runs Skulpt (Python 3.7). |
-
-When adding your own server modules, follow the same annotation-free style or
-import `maivn_anvil_connector._py310_compat` before `maivn`.
-
-### 1. Configure the API key
-
-Set an App Secret named `MAIVN_API_KEY` (Anvil → Secrets). The connector reads
-it server-side via `maivn_anvil_connector.config.resolve_api_key()`. The key
-never reaches the browser.
-
-**Important:** Session authorization uses a **session secret** returned from
-`maivn_start_session` (stored as a hidden row in `maivn_events`, not a separate
-table). The client passes this secret on every `maivn_drain_events` call so
-authorization works even when Anvil routes callables to different server
-instances. Callable names are prefixed with `maivn_` to avoid colliding with
-your app's own server functions. If you see `Not authorized for this session`,
-pull the latest connector and restart the app server (client and server must
-both be on the same build).
-
-**Data Tables schema:** The connector ships `maivn_events` and `maivn_io` in
-`anvil.yaml` with the Data Tables service enabled. If the Tables view or
-APP_SCHEMA tab fails to load, pull this fix (valid `db_schema` format plus
-`services: tables.yml`). If Anvil reports a schema mismatch after upgrading
-(for example a leftover `maivn_sessions` table from an intermediate build), use
-Anvil's migration/resolution dialog to align the database with the current
-schema (two tables only).
-
-### 2. Register your agent (server module, at import time)
-
-```python
-from maivn import Agent
-from maivn_anvil_connector import registry
-from maivn_anvil_connector.config import resolve_api_key
-
-agent = Agent(
-    name="support",
-    description="Customer support assistant",
-    system_prompt="You are a helpful support agent.",
-    api_key=resolve_api_key(),
+support = gateway.create_agent(
+    "support",
+    system_prompt="Help the user clearly and concisely.",
+    authorize=can_use_agents,
+    max_expense_usd="0.50",
 )
-registry.register_agent("support", agent)
 ```
 
-Register **at module import time** (top level), not inside a callable: Anvil may
-run callables and background tasks on different server instances, so each
-instance must rebuild the registry on import.
+The example limits each run to $0.50. Choose a limit that covers the model’s reservation and fits your budget. If the reservation exceeds the limit, the request can fail before the first response.
 
-### 3. Drop in the UI (client form)
+### Form
+
+Add this inside the form’s `__init__` after `self.init_components(**properties)`.
 
 ```python
 from maivn_anvil_connector.components.MaivnChatPanel import MaivnChatPanel
 
-self.add_component(MaivnChatPanel(agent_key="support"))
+self.chat = MaivnChatPanel(agent_key="support")
+self.add_component(self.chat)
 ```
 
-That is the whole integration. `MaivnChatPanel` streams assistant text, shows a
-live activity feed (tools, system tools, swarm assignments), handles
-attachments, and renders interrupt prompts. Pass `show_badge=False` to hide the
-"Powered by mAIvn" badge.
+Check `MaivnClient().status()["issues"]` from `maivn_anvil_connector.client` before sending a message. An empty list means the setup checks passed. It does not validate the key with a paid call. Sign in as an authorized user and send a short prompt to test live streaming. The panel includes Stop. A separate button can call `self.chat.cancel()`.
 
-### Interrupts (human-in-the-loop)
+## Local Anvil App Server
 
-Attach `make_anvil_interrupt_handler()` as a tool's `input_handler`. Omit the
-session id — the connector binds the active session around each turn:
+Put the connector in a directory named **`maivn_anvil_connector`** beside the consuming app. The default hyphenated GitHub directory name fails the App Server’s Python package check. Use the dependency ID from your consuming app’s `anvil.yaml`. From the parent directory, with the SDK installed in the App Server environment, run
 
-```python
-from maivn import depends_on_interrupt
-from maivn_anvil_connector.interrupts import make_anvil_interrupt_handler
-
-@agent.toolify(description="Delete a record after explicit approval")
-@depends_on_interrupt(
-    arg_name="confirmation",
-    input_handler=make_anvil_interrupt_handler(
-        input_type="boolean", prompt="Approve deleting this record?"
-    ),
-)
-def delete_record(confirmation: bool) -> dict:
-    # Boolean interrupt: Anvil sends "yes"/"no"; the SDK coerces to bool.
-    return {"deleted": confirmation}
+```sh
+anvil-app-server --app my_app --dep-id YOUR_DEPENDENCY_APP_ID=maivn_anvil_connector
 ```
 
-The run pauses, the panel renders the control, and the turn resumes in the same
-background task once the user answers.
+Replace `my_app` and `YOUR_DEPENDENCY_APP_ID` with your own values. For a persistent mapping, see the [configuration example](local/anvil-server.config.yaml.example) and [Anvil App Server dependencies](https://github.com/anvil-works/anvil-runtime/blob/master/doc/dependencies.md). Use a separate data directory for local testing.
 
-### Security — full mAIvn `private_data` parity
+## Check a standalone checkout
 
-Every event reaches the client only through a `frontend_safe`
-`maivn.events.EventBridge`, which redacts injected `private_data`, merged PII,
-and internal error details. Raw SDK events are **never** persisted, so private
-data and PII never reach the Data Table or the browser. Your
-`@depends_on_private_data` tools work exactly as in any SDK integration.
-Sensitive interrupt responses are data-minimized: consumed by the handler and
-deleted immediately, never copied into the event log. The connector's Data
-Tables are server-only (`client: none`); the client reaches data only through
-ownership-checked callables.
+With [uv](https://docs.astral.sh/uv/) and Python 3.12 available, run the tests from the connector directory. The `--no-sources` option requires the pinned SDK on your package index. In a platform checkout, run `uv run --locked pytest` to use the sibling SDK instead.
 
-### Public API (submodule-style)
-
-```python
-from maivn_anvil_connector import registry                  # register_agent / resolve_agent
-from maivn_anvil_connector.config import resolve_api_key
-from maivn_anvil_connector.interrupts import make_anvil_interrupt_handler
-from maivn_anvil_connector.attachments import media_to_attachment
-from maivn_anvil_connector.components.MaivnChatPanel import MaivnChatPanel
-from maivn_anvil_connector.session import MaivnSession       # advanced: custom client UIs
+```sh
+uv venv --python 3.12
+uv pip install --no-sources --group dev . maivn==3.3.0
+uv run --no-sync --no-env-file python -m pytest -q
 ```
-
-SDK reference docs (agents, tools, swarms, structured output) live at
-[developer.maivn.io/docs](https://developer.maivn.io/docs) and are not
-duplicated here.
-
-### Showcase / docs app
-
-This repo **is** a runnable, branded Anvil app: its startup form opens a mAIvn-
-branded home with in-app Anvil+mAIvn guidance and three runnable examples
-(basic chat, an interrupt approval gate, a research swarm). The examples are
-usage-capped (per-day message limit, short responses) so demoing does not burn
-tokens — see `server_code/limits.py`.
-
-## Local development (monorepo)
-
-From the maivn-apps root:
-
-```powershell
-uv sync
-uv run pytest libraries/maivn-anvil-connector/tests
-uv run ruff check libraries/maivn-anvil-connector
-powershell -File scripts/verify.ps1 maivn-anvil-connector
-```
-
-Pytest adds the repo root to `PYTHONPATH` so imports match Anvil's runtime layout
-without modifying `anvil.yaml`.
-
-## Local Anvil App Server testing
-
-To test inside a consuming Anvil app with the [Anvil App Server](https://github.com/anvil-works/anvil-runtime),
-clone this repo **next to** the consuming app (sibling directories), then map the
-dependency ID from the consumer's `anvil.yaml` to this directory name.
-
-Example `config.yaml` beside your consuming app (copy from `local/anvil-server.config.yaml.example`):
-
-```yaml
-dep-id:
-  "<YOUR_DEPENDENCY_APP_ID>": "maivn-anvil-connector"
-```
-
-Do **not** commit consumer-specific `config.yaml` files; they are local-only.
-
-## Push workflow
-
-1. Work on a branch inside `libraries/maivn-anvil-connector`.
-2. Commit and push to `https://github.com/mAIvn-developer/maivn-anvil-connector.git`.
-3. In Anvil, pull the dependency from Git or point your test app at the branch.
-4. Bump the submodule pointer in maivn-apps when ready.
-
-## License
-
-Apache License 2.0. See [LICENSE](LICENSE).

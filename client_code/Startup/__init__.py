@@ -1,33 +1,42 @@
 # pyright: basic, reportMissingModuleSource=false
-"""Startup form: applies the mAIvn theme and opens the branded Home.
+"""Route guide citations or open the showcase."""
 
-Skulpt-safe (no annotations/typing). Set as the app ``startup_form`` in
-anvil.yaml. Detects the user's preferred color scheme and sets ``data-theme`` so
-the mAIvn light/dark tokens apply.
-"""
-
-import anvil.js
+import anvil
 from anvil import open_form
 
+from ..guide import _SECTIONS
+from ..shell import PAGE_ROUTES, start_showcase
 from ._anvil_designer import StartupTemplate
-
-_THEME_BOOTSTRAP = """
-<script>
-  (function () {
-    var stored = null;
-    try { stored = localStorage.getItem('maivn-theme'); } catch (e) {}
-    var prefersDark = window.matchMedia
-      && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.setAttribute(
-      'data-theme', stored || (prefersDark ? 'dark' : 'light'));
-  })();
-</script>
-""".strip()
 
 
 class Startup(StartupTemplate):
     def __init__(self, **properties):
         self.init_components(**properties)
-        self.html = _THEME_BOOTSTRAP
-        anvil.js.call_js("eval", _THEME_BOOTSTRAP.replace("<script>", "").replace("</script>", ""))
+        start_showcase()
+        get_hash = getattr(anvil, "get_url_hash", None)
+        value = get_hash() if get_hash else ""
+        if isinstance(value, str):
+            for target, route in PAGE_ROUTES.items():
+                if value == route:
+                    open_form(target)
+                    return
+            if value in ("home-examples", "home-demo"):
+                open_form("Home", anchor=value)
+                return
+            if value in (
+                "c-panel",
+                "c-run",
+                "c-composer",
+                "c-messages",
+                "c-feed",
+                "c-prompt",
+                "c-badge",
+                "c-pieces",
+            ):
+                open_form("ComponentGallery", anchor=value)
+                return
+            anchor = value[6:] if value.startswith("guide/") else value
+            if anchor in [section[0] for section in _SECTIONS]:
+                open_form("Docs", anchor=anchor)
+                return
         open_form("Home")

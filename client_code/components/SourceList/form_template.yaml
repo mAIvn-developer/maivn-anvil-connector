@@ -1,0 +1,15 @@
+is_package: true
+custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - {name: sources, type: object, default_value: null, description: List of source dictionaries with title and optional url and description.}
+events:
+  - name: source
+    description: A source was selected.
+    parameters:
+      - {name: source, description: Selected source dictionary.}
+components: []
+container:
+  type: ColumnPanel
+  properties:
+    role: maivn-sourcelist

@@ -1,5 +1,6 @@
 is_package: true
 custom_component: true
+toolbox_item: {group: mAIvn}
 properties:
   - name: agent_key
     type: string
@@ -9,6 +10,16 @@ properties:
   - name: show_badge
     type: boolean
     default_value: true
+  - {name: demo, type: boolean, default_value: false, description: Use the local demonstration transport.}
+  - {name: allow_attachments, type: boolean, default_value: true, description: Show the attachment control.}
+  - {name: empty_title, type: string, default_value: Start a conversation}
+  - {name: empty_message, type: string, default_value: Ask a question below to see your agent respond.}
+events:
+  - name: event
+    description: Every published mAIvn event, including enrichment and child-agent activity.
+    parameters:
+      - name: event
+        description: MaivnEvent with safe data, source identity, and convenience accessors.
 components: []
 container:
   type: ColumnPanel

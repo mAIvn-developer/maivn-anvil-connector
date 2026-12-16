@@ -1,0 +1,6 @@
+is_package: true
+components: []
+container:
+  type: HtmlTemplate
+  properties:
+    html: '@theme:standard-page.html'

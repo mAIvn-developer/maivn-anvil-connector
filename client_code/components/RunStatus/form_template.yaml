@@ -1,0 +1,11 @@
+is_package: true
+custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - {name: status, type: string, default_value: idle, description: Current run status.}
+  - {name: detail, type: string, default_value: '', description: Optional status detail.}
+components: []
+container:
+  type: ColumnPanel
+  properties:
+    role: maivn-runstatus

@@ -1,5 +1,14 @@
 is_package: true
 custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - {name: spec, type: object, default_value: null, description: Interrupt prompt specification.}
+events:
+  - name: answer
+    description: A response was submitted; use this or x-answer, not both.
+    default_event: true
+    parameters:
+      - {name: value, description: Selected or entered response.}
 components: []
 container:
   type: ColumnPanel

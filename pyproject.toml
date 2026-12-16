@@ -1,13 +1,12 @@
 [build-system]
-requires = ["hatchling>=1.25.0"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "maivn-anvil-connector"
 dynamic = ["version"]
 description = "Anvil dependency app for connecting Anvil backends to mAIvn services"
-readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Chad Heathcote", email = "developer@maivn.io" }]
@@ -17,13 +16,12 @@ classifiers = [
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
-dependencies = ["maivn>=0.4.2,<0.5.0"]
+dependencies = ["maivn>=3.3.0,<4"]
 
 [project.urls]
 Homepage = "https://maivn.io"
@@ -32,10 +30,17 @@ Issues = "https://github.com/mAIvn-developer/maivn-anvil-connector/issues"
 
 [dependency-groups]
 dev = [
+    # The repo types gate runs `uv run basedpyright`; the tool must be declared
+    # here or the first lock-driven venv sync prunes any ad-hoc install.
+    "basedpyright",
     "pyright>=1.1.409",
     "pytest>=9.0.3",
+    "pyyaml>=6.0",
     "ruff>=0.15.12,<1",
 ]
+
+[tool.uv.sources]
+maivn = { path = "../maivn-sdk", editable = true }
 
 [tool.hatch.version]
 path = "server_code/version.py"
@@ -43,15 +48,24 @@ path = "server_code/version.py"
 [tool.hatch.build.targets.wheel]
 # Anvil loads this repo root as maivn_anvil_connector; the wheel ships metadata only.
 bypass-selection = true
-only-include = ["README.md", "LICENSE"]
+only-include = ["LICENSE"]
+
+[tool.hatch.build.targets.sdist]
+exclude = [".uv-cache/"]
+skip-excluded-dirs = true
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 100
 # Type-checker re-export shims for the Anvil path-merge layout; not used at
 # runtime (pytest loads the repo root via conftest). Kept out of ruff because
 # star re-exports are intentional.
 extend-exclude = ["stubs"]
+
+[tool.ruff.format]
+# LF on every platform. The default, "auto", keeps whatever ending a file
+# already carries, which is how CRLF kept arriving from Windows editors.
+line-ending = "lf"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -69,7 +83,10 @@ ignore = []
 # and reject PEP 585/604 syntax, so server_code/ is annotation-free (like
 # client_code/ for Skulpt). Pyright still type-checks tests and local dev.
 "server_code/**" = ["I002", "UP", "UP035", "UP006", "UP007", "UP045"]
+"server_code/demo_agents.py" = ["I001"]
+"server_code/interrupts.py" = ["I001"]
 "server_code/pump.py" = ["I002", "UP", "UP035", "UP006", "UP007", "UP045", "I001"]
+"server_code/runner.py" = ["I001"]
 
 [tool.ruff.lint.isort]
 required-imports = ["from __future__ import annotations"]
@@ -79,8 +96,8 @@ addopts = "--import-mode=importlib"
 pythonpath = ["."]
 
 [tool.pyright]
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 typeCheckingMode = "basic"
-include = ["server_code", "client_code", "tests"]
-exclude = [".venv"]
+include = ["server_code", "tests"]
+exclude = [".venv", "client_code"]
 executionEnvironments = [{ root = ".", extraPaths = [".", "stubs", "tests/_fakes"] }]

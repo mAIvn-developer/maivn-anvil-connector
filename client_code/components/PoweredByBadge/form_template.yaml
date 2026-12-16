@@ -1,5 +1,8 @@
 is_package: true
 custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+- {name: theme, type: string, default_value: light, options: [light, dark], default_binding_prop: true}
 components: []
 container:
   type: HtmlTemplate

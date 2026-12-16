@@ -16,6 +16,14 @@ def _schema() -> dict[str, Any]:
     return _load_anvil_yaml()["db_schema"]
 
 
+def test_local_dependency_uses_the_importable_package_name() -> None:
+    example = _ROOT / "local" / "anvil-server.config.yaml.example"
+    target = yaml.safe_load(example.read_text(encoding="utf-8"))["dep-id"][
+        "<YOUR_DEPENDENCY_APP_ID>"
+    ]
+    assert target.isidentifier() and target == _load_anvil_yaml()["package_name"]
+
+
 def _column_names(table: dict[str, Any]) -> set[str]:
     cols = table["columns"]
     if isinstance(cols, list):

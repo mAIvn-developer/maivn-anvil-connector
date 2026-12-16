@@ -1,0 +1,13 @@
+is_package: true
+custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - name: usage
+    type: object
+    default_value: null
+    description: SDK provider usage snapshot or token counts. Optional cost and currency are supplied by the host.
+components: []
+container:
+  type: ColumnPanel
+  properties:
+    role: maivn-usagesummary

@@ -1,5 +1,22 @@
 is_package: true
 custom_component: true
+toolbox_item: {group: mAIvn}
+properties:
+  - {name: allow_attachments, type: boolean, default_value: true, description: Show the attachment control.}
+  - {name: text, type: string, default_value: '', description: Current message draft.}
+  - {name: placeholder, type: string, default_value: Send a message..., description: Message field hint.}
+events:
+  - name: send
+    description: A message is ready to send; use this or x-send, not both.
+    default_event: true
+    parameters:
+      - {name: text, description: Message draft at submission.}
+      - {name: attachments, description: List of attachments at submission.}
+  - {name: stop, description: 'The user requested cancellation; use this or x-stop, not both.'}
+  - name: answer
+    description: The user answered the question shown with ask(); use this or x-answer, not both.
+    parameters:
+      - {name: value, description: The chosen or typed answer.}
 components: []
 container:
   type: HtmlTemplate

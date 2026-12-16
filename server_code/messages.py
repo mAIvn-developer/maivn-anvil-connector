@@ -1,8 +1,5 @@
 """SDK message conversion. Anvil-runtime-safe (no annotations)."""
 
-from maivn.messages import AIMessage, HumanMessage
-
-from . import _py310_compat  # noqa: F401
 from .attachments import media_to_attachment
 
 
@@ -25,6 +22,8 @@ def _coerce_attachments(raw):
 
 def to_sdk_messages(messages):
     """Convert client-side role/content dicts into SDK message objects."""
+    from maivn.messages import AIMessage, HumanMessage
+
     out = []
     for m in messages:
         content = str(m.get("content", ""))
@@ -32,11 +31,7 @@ def to_sdk_messages(messages):
         if m.get("role") == "assistant":
             out.append(AIMessage(content=content))
         elif attachments:
-            out.append(
-                HumanMessage(
-                    content=content, attachments=attachments, allow_attachment_file_paths=False
-                )
-            )
+            out.append(HumanMessage(content=content, attachments=attachments))
         else:
             out.append(HumanMessage(content=content))
     return out

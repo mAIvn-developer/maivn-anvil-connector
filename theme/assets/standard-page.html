@@ -1,32 +1,29 @@
-<div class="maivn-shell">
+<div class="maivn-shell" data-assistant="closed">
+  <div class="maivn-page">
+  <a class="maivn-skip" href="#maivn-main">Skip to content</a>
   <header class="maivn-header">
     <div class="maivn-header-inner">
-      <button class="maivn-brand" aria-label="mAIvn home" onclick="anvil.call(this, 'nav', 'Home')">
-        <img class="maivn-brand-logo maivn-brand-logo-light" src="_/theme/maivn_logo_light_mode.svg" alt="mAIvn"
-             onerror="this.style.display='none'">
-        <img class="maivn-brand-logo maivn-brand-logo-dark" src="_/theme/maivn_logo_dark_mode.svg" alt="mAIvn"
-             onerror="this.style.display='none'">
+      <button type="button" class="maivn-brand" aria-label="mAIvn for Anvil home" onclick="anvil.call(this, 'nav', 'Home')">
+        <span class="maivn-wordmark maivn-wordmark--tm"><svg viewBox="0 0 684 198" role="img" aria-label="mAIvn"><rect x="370" y="0" width="8" height="198" style="fill:var(--signal)"></rect><path d="M0,83c3.29-10.03,7.77-18.08,17.62-22.88,12.52-6.1,34.97-6.14,48.92-5.17,11.79.82,20.49,4.96,26.95,15.03,6.11-9.36,14.84-14.14,25.96-15.02,15.19-1.19,41.5-1.22,54.03,8.04,5.99,4.42,13.5,16.05,13.5,23.5v110.5h-38v-97.5c0-2.54-5.24-7.32-7.97-8.03-4.37-1.13-17.35-1-21.43.63-3.63,1.45-7.6,6.59-7.6,10.4v94.5h-37v-92.5c0-1.79-2.55-8.48-3.98-10.02-5.2-5.6-27.02-5.25-31.49,1.55-.6.91-2.53,5.8-2.53,6.47v94.5H0v-114Z" style="fill:var(--logo-letters)"></path><path d="M684,83v114h-37v-93.5c0-.32-1.48-5.61-1.77-6.23-1.79-3.88-6.67-5.83-10.73-6.27-6.18-.66-30.44-.97-35.79.21-3.25.72-8.71,6.09-8.71,9.29v96.5h-38v-109.5c0-12.97,11.07-25.16,22.73-29.27,14.09-4.97,54.78-4.45,70.81-3.26,18.79,1.38,33.1,9.26,38.46,28.04Z" style="fill:var(--logo-letters)"></path><path d="M433.5,55l35,86.01,33.5-86.01h40l-48.46,127.04c-9.42,20.75-42.45,20.01-51.41-.66l-47.12-126.38h38.5Z" style="fill:var(--logo-letters)"></path><path d="M278,0l75,198h-8l-21.64-54.86-95.9-.21-21.46,55.07h-8L273,0h5ZM321,135l-45.5-119.01-45.5,119.01h91Z" style="fill:var(--logo-a)"></path></svg><span class="maivn-wordmark-tm" aria-hidden="true">™</span></span>
       </button>
-      <nav class="maivn-nav">
-        <button class="maivn-nav-link" onclick="anvil.call(this, 'nav', 'Home')">Home</button>
-        <button class="maivn-nav-link" onclick="anvil.call(this, 'nav', 'Docs')">Guide</button>
-        <a class="maivn-nav-link" href="https://developer.maivn.io/docs" target="_blank" rel="noopener">SDK docs</a>
-        <button class="maivn-theme-toggle" aria-label="Toggle color theme"
-                onclick="var h=document.documentElement;var t=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',t);try{localStorage.setItem('maivn-theme',t)}catch(e){}">
-          <svg class="maivn-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-               stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
-          <svg class="maivn-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
-        </button>
+      <span class="maivn-header-product" aria-hidden="true">Anvil connector</span>
+      <nav class="maivn-nav" aria-label="Main navigation">
+        <button type="button" class="maivn-nav-link" data-page="Home" onclick="anvil.call(this, 'nav', 'Home')">Explore</button>
+        <button type="button" class="maivn-nav-link" data-page="Docs" aria-label="Integration guide" onclick="anvil.call(this, 'nav', 'Docs')"><span>Integration guide</span><span aria-hidden="true">Guide</span></button>
+        <button type="button" class="maivn-nav-link" data-page="ComponentGallery" onclick="anvil.call(this, 'nav', 'ComponentGallery')">Components</button>
+        <a class="maivn-nav-link" href="https://developer.maivn.io/docs" target="_blank" rel="noopener noreferrer">SDK docs</a>
       </nav>
+      <button type="button" class="maivn-ask-launcher" aria-controls="maivn-ask-drawer" aria-expanded="false" onclick="anvil.call(this, 'toggle_assistant')"><img src="_/theme/maivn-brain-v2-light.svg" alt="" width="18" height="18"><span>Ask mAIvn</span></button>
     </div>
   </header>
-  <main class="maivn-main">
-    <div class="maivn-content" anvil-slot="default"></div>
-  </main>
+  <div class="maivn-scroll">
+  <main class="maivn-main" id="maivn-main" tabindex="-1"><div class="maivn-content" anvil-slot="default"></div></main>
   <footer class="maivn-footer">
-    <span>Powered by <strong>mAIvn</strong></span>
-    <span class="maivn-footer-dot">&middot;</span>
-    <a href="https://developer.maivn.io" target="_blank" rel="noopener">developer.maivn.io</a>
+    <span>Built with Anvil. Powered by mAIvn.</span>
+    <a href="https://maivn.io" target="_blank" rel="noopener noreferrer">Meet mAIvn</a>
+    <a href="https://developer.maivn.io/signup?utm_source=anvil&amp;utm_medium=connector&amp;utm_campaign=anvil_dependency" target="_blank" rel="noopener noreferrer">Create a developer account</a>
   </footer>
+  </div>
+  </div>
+  <aside class="maivn-ask-drawer" id="maivn-ask-drawer" aria-label="Ask mAIvn" anvil-slot="assistant"></aside>
 </div>

@@ -1,14 +1,15 @@
 {
-  "venvPath": "../..",
+  "venvPath": ".",
   "venv": ".venv",
   "typeCheckingMode": "basic",
+  "reportUnnecessaryTypeIgnoreComment": "error",
   "include": [
     "server_code",
-    "client_code",
     "tests"
   ],
   "exclude": [
-    ".venv"
+    ".venv",
+    "client_code"
   ],
   "executionEnvironments": [
     {

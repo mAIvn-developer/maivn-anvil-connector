@@ -1,1 +1,2 @@
 from server_code.interrupts import *
+from server_code.interrupts import _wait_for_interrupt_response as _wait_for_interrupt_response

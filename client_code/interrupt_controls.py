@@ -13,3 +13,17 @@ def control_kind(input_type, choices):
     if normalized in _BOOLEAN:
         return "boolean"
     return "text"
+
+
+def default_options(kind, choices, approval=False):
+    """The answers offered when a question names none: Yes/No, or one per choice.
+
+    ``approval`` words a boolean as Approve/Deny. Values stay as given, so a caller that
+    needs strings converts them.
+    """
+    if kind == "boolean":
+        return [
+            {"label": "Approve" if approval else "Yes", "value": "yes"},
+            {"label": "Deny" if approval else "No", "value": "no"},
+        ]
+    return [{"label": str(c), "value": c} for c in (choices or [])]
